@@ -5,15 +5,19 @@
 
 ## Goal
 
-Describe the failure or desired behavior and how to check it on the unmodified app.
+Describe the failure or desired behavior and how to check it on the unmodified app. Name the native state or behavior to preserve, with an example of the before and after.
 
-## Steps
+## Tested implementation
 
-List the prerequisites and smallest change. For saved-data writes, verify a backup and test on a copy first.
+Link the exact code, dependency versions and inputs. Give complete commands from the recipe directory, including a read-only check when available. State which dependencies ship with the recipe and how to obtain any baseline or local-only input. For saved-data writes, verify a backup and test on a copy first.
+
+## If the version changes
+
+List the baseline fingerprints and the conditions that should stop the existing code. Name the native entry point, stable labels or action IDs, state and callbacks to trace on the new stock build. Explain which behavior to check before porting and what to update when the implementation moves. Record each build and profile separately. [Desktop porting workflow](../workflows/port-desktop-tweak.md)
 
 ## Verify
 
-Give observable pass/fail checks and note untested cases. On an update, check the unmodified app first.
+Give the automated commands, observable pass/fail checks, and the candidate hash where applicable. For a runtime tweak, record the stock build and signing identity, the patch revision, and proof that the replacements loaded. Include a native connector check when the feature depends on one. Reproduce known defects on the baseline and cover both directions of state transitions when relevant. Record native checks separately from simulated results. On an update, check the unmodified app first. Follow the [verification workflow](../workflows/verify-recipe.md).
 
 ## Undo
 
