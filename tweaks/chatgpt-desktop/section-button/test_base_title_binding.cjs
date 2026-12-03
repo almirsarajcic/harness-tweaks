@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
+const code=execFileSync('python3',['-B','-c','import base_title_binding;print(base_title_binding.REGISTER+"\\n"+base_title_binding.CREATE_HELPER)'],{cwd:__dirname,encoding:'utf8'});
+let writes=[], notices=[], calls=[],draft='draft-A', account='acct',user='user';
+const assignment={projectKind:'local',projectId:'project-A'};
+const manager={sendRequest:async(method,p)=>{calls.push(p);return {data:p.archived?[{id:'old2',name:'Base · Example · v2'}]:[{id:'old1',name:'Base · Example · v1'},{id:'other',name:'Base · Other · v9'}],nextCursor:null}},setThreadTitle:async(...args)=>{writes.push(args);return true}};
+const modules={V3rO:{RH:'draftAtom'},yWTM:{w9:()=> 'home'},SPnB:{chatGptAuthenticatedAccountId$:'account',chatGptAuthenticatedUserId$:'user'},kfGJ:{fI:'local'},Dgwo:{V:()=>manager},GaA7:{appServices:{threadProjectAssignments:{readMemberships:async()=>({assignments:{old1:assignment,old2:assignment,other:{projectKind:'local',projectId:'other'}}})}}},SGsN:{Id:'toast'}};
+const scope={get:k=>k==='draftAtom'?draft:k==='account'?account:k==='user'?user:k==='toast'?{danger:(...args)=>notices.push(args)}:null};
+const ctx={window:{},n:key=>modules[key],r:key=>modules[key],Date,Map,Array,Number,String,Error};vm.createContext(ctx);vm.runInContext(code,ctx);
+ctx.registerBaseTitle(scope,{projectKind:'local',projectId:'project-A',label:'Example'},'Example','Base · Example · v1');
+assert.equal(ctx.baseTitleTake(scope,'local',{projectAssignment:assignment,input:[{}]},'other'),null);
+assert.equal(ctx.baseTitleTake(scope,'remote',{projectAssignment:assignment,input:[{}]},draft),null);
+assert.equal(ctx.baseTitleTake(scope,'local',{projectAssignment:{...assignment,projectId:'other'},input:[{}]},draft),null);
+const mark=ctx.baseTitleTake(scope,'local',{projectAssignment:assignment,input:[{}]},draft);assert.ok(mark);assert.equal(ctx.baseTitleTake(scope,'local',{projectAssignment:assignment,input:[{}]},draft),null);
+(async()=>{await ctx.baseTitleName(scope,'local','new-id',mark);assert.equal(writes[0][0],'new-id');assert.equal(writes[0][1],'Base · Example · v3');assert.equal(writes[0][2].requireAcknowledgement,true);assert.deepEqual(calls.map(x=>x.archived),[false,true]);account='different';await assert.rejects(ctx.baseTitleName(scope,'local','other-id',mark));assert.equal(writes.length,1);console.log('Draft identity, native catalog versions and acknowledged title checks passed.');})().catch(e=>{console.error(e);process.exitCode=1});
