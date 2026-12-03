@@ -17,7 +17,7 @@ CHATGPT_TWEAK_PROMPT_SOURCE="$PWD/prepared-base-starters.md" \
   node verify_runtime_28661.mjs "$stock_app" --prepared-bases
 ```
 
-The offline check uses a temporary archive and the bundled starter. The runtime verifier checks the signature and loaded replacements in a fresh profile. Add `--keep-open` for a native trial. Check hover, link copy, and Section move and clear on disposable chats. Restore their original state and close the isolated window to end the trial. [Verification workflow](../../../workflows/verify-recipe.md)
+The offline check uses a temporary archive and the bundled starter. The runtime verifier checks the signature and loaded replacements in a fresh profile. Add `--keep-open` for a native trial. Check hover, exact link copy, and Section move and clear on disposable chats. Restore their original sections and close the isolated window to end the trial. [Desktop UI testing with CuaDriver](../../../workflows/create-desktop-tweak.md#test-the-desktop-ui)
 
 <a name="build-and-test-30866"></a>
 <a name="update-the-stable-app"></a>

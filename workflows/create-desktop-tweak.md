@@ -20,6 +20,12 @@ The offline build writes a temporary archive and checks changed JavaScript. The 
 
 `CHATGPT_TWEAK_SET` accepts a comma-separated list of the [available tweak groups](../tweaks/chatgpt-desktop/README.md#choose-what-to-enable). An explicit list selects only those groups. The two legacy opt-out flags apply to the original setup when the list is omitted. To check the exact matches and JavaScript syntax of every supported group combination, run `python3 -B test_tweak_sets.py "$stock_app/Contents/Resources/app.asar"`.
 
+## Test the desktop UI
+
+1. Run the offline checks, then launch with `--keep-open`. Use a disposable chat with a known section and confirm your driver is targeting the isolated window.
+2. Use the real foreground pointer for hover and clicks. In the Section example, check that the current section is marked, move the chat, then confirm it appears in the destination. Clear or restore its section and check that the same chat reopens. For Copy, read the clipboard back and compare the exact link. Capture the visible result after each important action.
+3. To automate this on macOS, use standalone CuaDriver. Check `cua-driver status` and `cua-driver permissions status` before testing. If Codex can’t operate your demo window, Claude Code with standalone CuaDriver is a tested option. If the window is unavailable, record the native check as pending. [CuaDriver setup and agent connections](https://cua.ai/docs/cua-driver/quickstart)
+
 ## Write your own change
 
 1. Describe the visible behavior and what it must preserve. Trace the native action from the UI to its callback and saved state. Use the smallest change that can reuse that path.

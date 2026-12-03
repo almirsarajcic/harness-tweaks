@@ -9,6 +9,10 @@ Recipes for repairing and customizing the AI apps you already use. I keep the co
 
 I started by putting the Section button on the ChatGPT sidebar. My setup also adds shortcuts, multi-select, and controls for project bases. You can try one tweak on its own or use the same recipe to make a different change. The current example targets signed ChatGPT desktop build 28661. [Make a desktop UI tweak](workflows/create-desktop-tweak.md) · [My ChatGPT desktop setup](tweaks/chatgpt-desktop/README.md)
 
+## Testing
+
+The offline tests check the changes against a copy of the app archive. For the UI checks, I give the agent a separate profile with disposable chats. With standalone CuaDriver, it can move the pointer, open a menu, and check that the chat landed in the right section. When Codex couldn’t drive the demo window, I used Claude Code with standalone CuaDriver to run those checks. [Desktop UI testing steps](workflows/create-desktop-tweak.md#test-the-desktop-ui) · [How I tweaked the ChatGPT desktop app](https://kogen.dev/notes/2026-12-03/tweaking-the-chatgpt-desktop-app/)
+
 ## Repairs
 
 - [Repair Local Work routing and Section actions](repairs/chatgpt-desktop/local-work-and-sections.md)

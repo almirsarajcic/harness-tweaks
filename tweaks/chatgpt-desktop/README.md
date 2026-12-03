@@ -25,7 +25,7 @@ Set `CHATGPT_TWEAK_SET` to a comma-separated list, such as `sidebar-rail,section
 
 ## Shared signed-runtime workflow
 
-Use the [28661 build and launch commands](section-button/README.md#run-the-tweak-in-the-signed-renderer) and the [verification workflow](../../workflows/verify-recipe.md). See the [test record](section-button/verification.md) for native coverage and the [porting workflow](../../workflows/port-desktop-tweak.md) when the app changes.
+Run the offline checks and open a disposable signed window. Use CuaDriver to exercise the native controls and confirm the results. Claude Code with standalone CuaDriver worked for my demo when Codex could not drive the window. [Build and launch](section-button/README.md#run-the-tweak-in-the-signed-renderer) · [Desktop UI testing](../../workflows/create-desktop-tweak.md#test-the-desktop-ui) · [Test coverage](section-button/verification.md)
 
 <a name="open-the-local-tweaked-app"></a>
 <a name="almirs-local-launchers"></a>
