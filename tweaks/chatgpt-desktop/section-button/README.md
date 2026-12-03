@@ -2,6 +2,8 @@
 
 [ChatGPT desktop tweak index and shared workflow](../README.md) · This page owns the version-specific commands and historical results.
 
+Run the [single-group example](../../../workflows/create-desktop-tweak.md#try-one-example) to try the chat-row actions on their own. The verification record below includes Almir's combined setup and earlier revisions.
+
 On the signed 28661 candidate, eligible Local Work and ChatGPT-backed rows offer **Copy deep link**, **Section**, and the existing **More** menu. Section opens the native picker: choose another section to move the chat or choose its checked section to remove membership. More places Fork and Project at the top, followed by a divider and the remaining actions, including Archive, when those actions are available.
 
 The base-row action rail measures its rendered controls and reserves their actual width while hovered or focused. This addresses title overlap caused by the stock 80 px reservation cap and fixed 52 px action rail. In the signed disposable 28661 app, ordinary and Fork-base rows were visually checked at default and narrower sidebar widths; the full title returned when not hovered. The four-control base measured 104 px. A fifth Refresh control measured 130 px in an observer fixture, but an eligible live Refresh control was unavailable for this visual test. Keyboard-focus appearance remains unverified. The full 20,153-entry offline build and six targeted JavaScript suites passed. [Contributor](base_chat_actions.py) · [Native checks](/Users/almirsarajcic/Areas/harness-ui-testing/workflows/section-button-live.md)

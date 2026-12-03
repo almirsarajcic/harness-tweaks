@@ -51,8 +51,8 @@ def stock_section_icon(archive, data_start, entries):
     return '(0,a.jsxs)("svg",{width:16,height:16,viewBox:"0 0 16 16","aria-hidden":true,children:[' + ','.join(paths) + ']})'
 
 
-def changes(section_icon):
- replacements = {ROW:[
+def chat_row_changes(section_icon):
+ return {ROW:[
  change('function eR(e){let t,n,i,l,s,d,c,h=(0,o.c)(32)',helper.replace('STOCK_SECTION_ICON',section_icon)+'function eR(e){let t,n,i,l,s,d,c,h=(0,o.c)(33)'),
  change('i=null==C?[]:[{id:"thread-pin-action"','i=null==C||C.section?[]:[{id:"thread-pin-action"'),
  change('h[16]!==j?(l=null!=v&&(null==b||j)?','h[16]!==j||h[32]!==!!C?.section?(l=null!=v&&(null==b||j&&!C?.section)?'),
@@ -70,17 +70,49 @@ def changes(section_icon):
  change('pinAction:e$?{ariaLabel:ew.formatMessage(eq),isPinned:eL,onClick:()=>{e5(),(0,nn.xU)({scope:eg,conversation:{...R,title:e0()}}).catch(e4)}}:void 0',
         'pinAction:eW&&!eu?{section:e6,copy:()=>R?.id&&copyChatDeepLink(`https://chatgpt.com/c/${encodeURIComponent(R.id)}`)}:void 0'),
  ]}
- for contribution in (composer_mentions_changes(), multi_select_changes(), section_navigation_changes(), sidebar_rail_changes(),
-                      hide_your_dot_changes() if os.environ.get("CHATGPT_TWEAK_HIDE_DOT", "1") != "0" else {},
-                      project_base_actions_changes() if os.environ.get("CHATGPT_TWEAK_BASE_ACTIONS", "1") != "0" else {},
-                      base_chat_actions_changes() if os.environ.get("CHATGPT_TWEAK_BASE_ACTIONS", "1") != "0" else {},
-                      base_title_binding_changes() if os.environ.get("CHATGPT_TWEAK_BASE_ACTIONS", "1") != "0" else {}):
-    for name, rules in contribution.items():
-        replacements.setdefault(name, []).extend(rules)
- if os.environ.get("CHATGPT_TWEAK_WORKFLOW_DEMO") == "1" and os.environ.get("CHATGPT_TWEAK_BASE_ACTIONS", "1") != "0":
-    for name, rules in workflow_fork_demo_changes().items():
-        replacements.setdefault(name, []).extend(rules)
- return replacements
+
+
+def selected_tweaks(available):
+    selection = os.environ.get("CHATGPT_TWEAK_SET")
+    if selection is None:
+        excluded = {
+            name for name, flag in (
+                ("hide-dot-new-chat", "CHATGPT_TWEAK_HIDE_DOT"),
+                ("base-actions", "CHATGPT_TWEAK_BASE_ACTIONS"),
+            )
+            if os.environ.get(flag) == "0"
+        }
+        return set(available) - excluded
+
+    selected = {name.strip() for name in selection.split(",")}
+    if not selected <= available.keys():
+        raise ValueError(f"Unknown or empty CHATGPT_TWEAK_SET entry. Choose from: {', '.join(available)}")
+    if "base-actions" in selected and "chat-row-actions" not in selected:
+        raise ValueError("base-actions requires chat-row-actions in CHATGPT_TWEAK_SET")
+    return selected
+
+
+def changes(section_icon):
+    available = {
+        "chat-row-actions": (lambda: chat_row_changes(section_icon),),
+        "composer-mentions": (composer_mentions_changes,),
+        "multi-select": (multi_select_changes,),
+        "section-navigation": (section_navigation_changes,),
+        "sidebar-rail": (sidebar_rail_changes,),
+        "hide-dot-new-chat": (hide_your_dot_changes,),
+        "base-actions": (project_base_actions_changes, base_chat_actions_changes, base_title_binding_changes),
+    }
+    selected = selected_tweaks(available)
+    replacements = {}
+    for tweak, contributors in available.items():
+        if tweak in selected:
+            for contributor in contributors:
+                for name, rules in contributor().items():
+                    replacements.setdefault(name, []).extend(rules)
+    if "base-actions" in selected and os.environ.get("CHATGPT_TWEAK_WORKFLOW_DEMO") == "1":
+        for name, rules in workflow_fork_demo_changes().items():
+            replacements.setdefault(name, []).extend(rules)
+    return replacements
 
 def build(source, output, asar_tools):
     if output.exists() or source == output or output.suffix != '.asar':

@@ -1,18 +1,20 @@
-# ChatGPT desktop tweaks
+# Almir's ChatGPT desktop setup
 
-Local recipes for the sidebar in the OpenAI-signed ChatGPT desktop app. The current experiment targets build **28661 (`26.1111.71025`)** and applies build-specific renderer replacements at launch; it does not modify the signed app bundle. These are experimental local changes, not a published product or a general-purpose patch for other releases.
+This is the sidebar setup shown in the Note. It targets OpenAI-signed build **28661 (`26.1111.71025`)** and applies build-specific replacements at launch while preserving the signed app bundle. For the reusable procedure and a fresh-profile example, see [Make a desktop UI tweak](../../workflows/create-desktop-tweak.md).
 
-## Behaviors
+## Choose what to enable
 
-| Recipe | What it changes | Source and evidence |
+Set `CHATGPT_TWEAK_SET` to a comma-separated list for a build or isolated launch. For example, `CHATGPT_TWEAK_SET=sidebar-rail,section-navigation` selects only those two groups. Leaving the variable unset uses the original combined setup.
+
+| Group | What it changes | Source and evidence |
 | --- | --- | --- |
-| [Navigation rail](#navigation-rail) | Direct Home, Scheduled, Plugins and Images; keep other destinations in More. | [Contributor](section-button/sidebar_rail.py) · [Regression checks](section-button/test_sidebar_rail.cjs) |
-| [Prepared base actions](#prepared-base-actions) | Prepare a scoped fresh base draft, fork a recognized base, or prepare a fresh replacement. | [Project contributor](section-button/project_base_actions.py) · [Base-row contributor](section-button/base_chat_actions.py) |
-| [Chat-row actions](#chat-row-actions) | Direct copy and Section buttons, and action order in More. | [Build 28661 recipe and results](section-button/README.md) |
-| [Section navigation](#section-navigation) | Keyboard selection of custom sections and their chats. | [Contributor](section-button/section_navigation.py) · [Regression checks](section-button/test_section_navigation.cjs) |
-| [Composer mention suggestions](#composer-mention-suggestions) | Shows local chats and installed plugins in the composer’s `@` picker. | [Contributor](section-button/composer_mentions.py) · [Regression checks](section-button/test_composer_mentions.cjs) |
-| [Multi-select](#multi-select) | Cmd-click selection and a small batch menu for copy and Section. | [Contributor](section-button/multi_select.py) · [Regression checks](section-button/test_multi_select.cjs) |
-| [Your dot and New chat shortcuts](#your-dot-and-new-chat-shortcuts) | Hides Your dot in the sidebar and maps Cmd+. to New chat. | [Contributor](section-button/hide_your_dot.py) · [Regression checks](section-button/test_hide_your_dot.cjs) |
+| [`sidebar-rail`](#navigation-rail) | Direct Home, Scheduled, Plugins and Images. Other destinations stay in More. | [Contributor](section-button/sidebar_rail.py) · [Regression checks](section-button/test_sidebar_rail.cjs) |
+| [`base-actions`](#prepared-base-actions) | Base draft, Fork and Refresh. Include `chat-row-actions` with this group. | [Project contributor](section-button/project_base_actions.py) · [Base-row contributor](section-button/base_chat_actions.py) |
+| [`chat-row-actions`](#chat-row-actions) | Direct copy and Section buttons, and action order in More. | [Build 28661 recipe and results](section-button/README.md) |
+| [`section-navigation`](#section-navigation) | Keyboard selection of custom sections and their chats. | [Contributor](section-button/section_navigation.py) · [Regression checks](section-button/test_section_navigation.cjs) |
+| [`composer-mentions`](#composer-mention-suggestions) | Shows local chats and installed plugins in the composer’s `@` picker. | [Contributor](section-button/composer_mentions.py) · [Regression checks](section-button/test_composer_mentions.cjs) |
+| [`multi-select`](#multi-select) | Cmd-click selection and a small batch menu for copy and Section. | [Contributor](section-button/multi_select.py) · [Regression checks](section-button/test_multi_select.cjs) |
+| [`hide-dot-new-chat`](#your-dot-and-new-chat-shortcuts) | Hides Your dot in the sidebar and maps Cmd+. to New chat. | [Contributor](section-button/hide_your_dot.py) · [Regression checks](section-button/test_hide_your_dot.cjs) |
 
 The [build 28661 recipe](section-button/README.md) owns its exact commands, behavior details and test record. It also preserves the separate [build 30866 experiment and history](section-button/README.md#verification-by-revision-on-build-30866); do not apply the 28661 runtime procedure to that packaged build.
 
@@ -26,23 +28,13 @@ The [build 28661 recipe](section-button/README.md) owns its exact commands, beha
 
 Use the [read-only check](section-button/README.md#run-the-tweak-in-the-signed-renderer) against the actual bundle and the [porting notes](section-button/README.md#when-the-desktop-version-changes) if it fails.
 
-## Open the local tweaked app
+## Almir's local launchers
 
 Open [ChatGPT-Tweaks.command](</Applications/ChatGPT/Demos/ChatGPT-Tweaks.command>) for the isolated signed demo or [ChatGPT-Tweaked.command](/Applications/ChatGPT/ChatGPT-Tweaked.command) for the everyday profile. Keep the matching launcher running while you use the app. To load changed tweak sources, quit that app and run its launcher again. The demo uses its own persistent fixtures. [Launcher details](/Users/almirsarajcic/Areas/ChatGPT-Section-Demo/README.md) · [Everyday profile and verification](section-button/README.md#everyday-profile)
 
 ## Shared signed-runtime workflow
 
-**Inputs and starting point.** Start in [section-button](section-button/README.md#run-the-tweak-in-the-signed-renderer) with Python 3.11+, Node.js 24 and a legally obtained, OpenAI-signed stock build 28661. The archive helper and prepared-base starter snapshot are in this checkout. App bundles, profiles, test data and runtime output stay outside the repository. The named personal launchers and everyday backend setup are separate local configuration.
-
-1. Record the app version, archive hash, source revision or source hashes, enabled behaviors and profile scope. If the baseline or helper differs, stop and inspect the matching build before changing replacements.
-2. Follow the [version-specific commands](section-button/README.md#run-the-tweak-in-the-signed-renderer) to build a fresh offline archive fixture and run the relevant JavaScript checks. Confirm archive integrity, changed chunks and syntax; a passing mock or fixture does not prove native behavior.
-3. Run the signed verifier in a separate profile. Confirm the reported replacements loaded after reload and the OpenAI signature passed. For a signed-in native trial, reuse only the designated disposable profile and restart its matching process after edits so the running window loads the new sources.
-4. Identify the exact process and window, then use [CuaDriver and the native acceptance steps](/Users/almirsarajcic/Areas/harness-ui-testing/workflows/section-button-live.md). Use disposable chats for moves; record their initial locations, IDs and project membership and restore any changes. Check each enabled behavior and relevant row type; record unsupported or untested combinations as pending. Do not submit draft text during interaction tests.
-5. Record the observed result, baseline, patch revision, profile, and any failed or pending check. Complete the [general verification workflow](../../workflows/verify-recipe.md) before considering promotion.
-
-**Failure and resume.** If a matcher, archive check, signature check or replacement registration fails, leave the signed app unchanged and resume from the offline fixture against the exact baseline. If native access or a fixture is unavailable, record the missing native check rather than treating simulated results as acceptance. If the candidate behaves incorrectly, quit only its isolated process, restore any changed fixture state with the native menus, and reopen the stock demo with its separate profile. The [version-specific rollback instructions](section-button/README.md#run-the-tweak-in-the-signed-renderer) and [demo launchers](/Users/almirsarajcic/Areas/ChatGPT-Section-Demo/README.md) describe this local setup.
-
-**Completion.** The recipe is verified for the stated scope when the offline checks, signature and replacement checks, native interactions, and any required fixture restoration pass and the evidence and remaining limitations are recorded. Publishing or deploying is a separate action.
+Follow the [reusable procedure](../../workflows/create-desktop-tweak.md) for the offline build, isolated runtime check and rollback. The local demo uses disposable chats and [CuaDriver acceptance steps](/Users/almirsarajcic/Areas/harness-ui-testing/workflows/section-button-live.md). Restore any changed chat locations and leave task drafts unsent during UI checks.
 
 The [2 December continuous retakes](section-button/README.md#2-december-continuous-retakes) show the local Section move, two-chat batch move, section shortcuts, project and workflow forks, and Work composer mention. The entry also records the failed submenu and shortcut attempts and the separate clipboard check.
 
