@@ -1,8 +1,9 @@
 <a name="chatgpt-desktop-tweaks"></a>
+<a name="almirs-chatgpt-desktop-setup"></a>
 
-# Almir’s ChatGPT desktop setup
+# My ChatGPT desktop setup
 
-The sidebar shown in the Note runs on signed build **28661 (`26.1111.71025`)**. Start with the [reusable recipe](../../workflows/create-desktop-tweak.md) to try one change in a fresh profile.
+This is the sidebar I use on signed build **28661 (`26.1111.71025`)**. Start with the [reusable recipe](../../workflows/create-desktop-tweak.md) to try one change in a fresh profile.
 
 <a name="behaviors"></a>
 
@@ -27,7 +28,8 @@ Set `CHATGPT_TWEAK_SET` to a comma-separated list, such as `sidebar-rail,section
 Use the [28661 build and launch commands](section-button/README.md#run-the-tweak-in-the-signed-renderer) and the [verification workflow](../../workflows/verify-recipe.md). See the [test record](section-button/verification.md) for native coverage and the [porting workflow](../../workflows/port-desktop-tweak.md) when the app changes.
 
 <a name="open-the-local-tweaked-app"></a>
+<a name="almirs-local-launchers"></a>
 
-## Almir’s local launchers
+## My local launchers
 
 [Demo and everyday setup](section-button/local-setup.md) · [Earlier packaged experiment on 30866](section-button/packaged-30866.md)

@@ -46,4 +46,4 @@ The builder stops if the stock fingerprint or exact matches differ. Build `26.11
 
 ## Everyday profile
 
-[Almir’s launchers, snapshot, and rollback](local-setup.md#everyday-profile)
+[My launchers, snapshot, and rollback](local-setup.md#everyday-profile)

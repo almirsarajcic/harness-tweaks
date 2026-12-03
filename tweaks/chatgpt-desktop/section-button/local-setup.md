@@ -1,4 +1,6 @@
-# Almir’s ChatGPT desktop launchers
+<a name="almirs-chatgpt-desktop-launchers"></a>
+
+# My ChatGPT desktop launchers
 
 ## Demo profile
 
