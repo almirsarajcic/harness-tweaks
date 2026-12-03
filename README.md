@@ -1,20 +1,10 @@
 # harness-tweaks
 
-Recipes for repairing and customizing the AI apps you already use.
+Recipes for repairing and customizing AI apps.
 
-- **Repairs** address a specific failure on tested versions. The first two cover ChatGPT desktop.
-- **Tweaks** make small, reversible changes to an app’s interface or shortcuts.
+- <a name="tweaks"></a> [Make a desktop UI tweak](workflows/create-desktop-tweak.md) — try one change, test it, and adapt it to your setup.
+- [ChatGPT desktop example](tweaks/chatgpt-desktop/README.md) — Almir’s sidebar choices and the tested build.
+- <a name="repairs"></a> [Repair Local Work routing and Section actions](repairs/chatgpt-desktop/local-work-and-sections.md)
+- [Recover conversations after a desktop rollback](repairs/chatgpt-desktop/conversation-compatibility.md)
 
-## Make your own tweaks
-
-Start with the [desktop UI tweak recipe](workflows/create-desktop-tweak.md). It shows how to choose a single change, reuse the app's existing behavior, and test it on a matching build.
-
-## Examples and repairs
-
-- [Almir's ChatGPT desktop setup](tweaks/chatgpt-desktop/README.md) shows the sidebar choices used in the Note. Each supported group can be selected separately.
-- [Restore Local Work routing and Section actions](repairs/chatgpt-desktop/local-work-and-sections.md)
-- [Reopen local conversations after a desktop rollback](repairs/chatgpt-desktop/conversation-compatibility.md)
-
-Use the [recipe template](templates/RECIPE.md) to document a change, the [verification workflow](workflows/verify-recipe.md) to check a candidate, and the [desktop porting workflow](workflows/port-desktop-tweak.md) when the app version changes.
-
-Licensed under [Apache 2.0](LICENSE).
+[Recipe template](templates/RECIPE.md) · [Verification](workflows/verify-recipe.md) · [Porting to a new build](workflows/port-desktop-tweak.md) · [Apache 2.0](LICENSE)
