@@ -19,12 +19,15 @@ const { values, positionals } = parseArgs({
     'persistent-demo': { type: 'boolean' },
     'recording-demo': { type: 'boolean' },
     'prepared-bases': { type: 'boolean' },
+    'preview-33981': { type: 'boolean' },
   },
   allowPositionals: true,
 });
 const bundle = resolve(positionals[0] ?? '/Applications/ChatGPT/ChatGPT-Stock.app');
 const archive = join(bundle, 'Contents/Resources/app.asar');
-const runtimePath = '/assets/348410.136819d3b7.js';
+const preview33981 = Boolean(values['preview-33981']);
+const webviewArchive = preview33981 ? join(bundle, 'Contents/Resources/webview.asar') : archive;
+const runtimePath = preview33981 ? '/assets/348410.747e20d74f.js' : '/assets/348410.136819d3b7.js';
 const identity = 'anchor apple generic and identifier "com.openai.codex" and certificate leaf[subject.OU] = "2DC432GLL2"';
 
 function verifySignature() {
@@ -52,12 +55,20 @@ from pathlib import Path
 import build
 sys.path.insert(0, str(build.DEFAULT_TOOLS))
 from repack_asar import apply_replacements, read_index, walk_entries
+preview = sys.argv[2] == "1"
+if preview:
+    import build_33981
+    with Path(sys.argv[3]).open('rb') as main_archive:
+        if read_index(main_archive)[2] != build_33981.APP_HEADER:
+            raise SystemExit("Unexpected build 33981 app.asar header")
+expected = build_33981.HEADER if preview else build.HEADER
 with Path(sys.argv[1]).open('rb') as archive:
     index, data_start, header = read_index(archive)
-    if header != build.HEADER:
-        raise ValueError(f'Unexpected ASAR header: {header}')
+    if header != expected:
+        raise SystemExit(f'Unexpected signed renderer archive header: {header}')
     entries = dict(walk_entries(index))
-    changes = build.changes(build.stock_section_icon(archive, data_start, entries))
+    changes = (build_33981.archive_rules(archive, data_start, entries) if preview
+        else build.changes(build.stock_section_icon(archive, data_start, entries)))
     original = {}
     for name in changes:
         entry = entries[name]
@@ -66,11 +77,22 @@ with Path(sys.argv[1]).open('rb') as archive:
     patched = apply_replacements(archive, data_start, entries, changes)
     print(json.dumps([(original[name], replacement.decode()) for name, replacement in patched.items()]))
 `;
-  const chunks = JSON.parse(execFileSync('python3', ['-B', '-c', extraction, archive], {
-    cwd: import.meta.dirname,
-    env: { ...process.env, CHATGPT_TWEAK_WORKFLOW_DEMO: preparedBases ? '1' : '0' },
-    maxBuffer: 16 * 1024 * 1024,
-  }));
+  let chunks;
+  try {
+    chunks = JSON.parse(execFileSync('python3', ['-B', '-c', extraction, webviewArchive, preview33981 ? '1' : '0', archive], {
+      cwd: import.meta.dirname,
+      env: { ...process.env, CHATGPT_TWEAK_WORKFLOW_DEMO: preparedBases ? '1' : '0' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: 16 * 1024 * 1024,
+    }));
+  } catch (error) {
+    const message = String(error.stderr ?? '').trim();
+    if (!message.startsWith('Unexpected signed renderer archive header:') && message !== 'Unexpected build 33981 app.asar header') throw error;
+    const build = execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print CFBundleVersion', join(bundle, 'Contents/Info.plist')], { encoding: 'utf8' }).trim();
+    console.error(`This launcher expects build ${preview33981 ? 33981 : 28661}. This app is build ${build}. ${message}`);
+    console.error('No tweaks were loaded. Open the updated ChatGPT app directly for the stock interface.');
+    process.exit(1);
+  }
   const load = source => import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
   const factories = {};
   const chunkIds = new Set();
@@ -142,10 +164,12 @@ function debuggerPipe(app) {
 }
 
 function bootstrap(factories) {
+  const definitions = Object.entries(factories).map(([id, source]) =>
+    source.startsWith(`${id}(`) ? source : `${JSON.stringify(id)}:(${source})`);
   return `globalThis.sectionRuntimeCheck = (async () => {
     ${recordingFixture ? `globalThis.sectionRecordingFixture = ${JSON.stringify(recordingFixture)};` : ''}
     const { __webpack_require__: runtime } = await import(${JSON.stringify(runtimePath)});
-    const replacements = {${Object.values(factories).join(',')}};
+    const replacements = {${definitions.join(',')}};
     for (const id of Object.keys(replacements)) {
       if (Object.hasOwn(runtime.c,id)) throw new Error('Module already executed: ' + id);
     }
@@ -238,6 +262,10 @@ assert(!(values['persistent-demo'] && recordingDemo), 'Select only one disposabl
 const everyday = Boolean(values['everyday-profile'] || stockEveryday);
 const reused = values['reuse-test-profile'];
 const preparedBases = persistentDemo || Boolean(values['prepared-bases']);
+if (preview33981) {
+  assert(!everyday && !persistentDemo && !preparedBases && !values['test-new-backend'],
+    'The 33981 preview uses only a disposable profile and the bundled backend');
+}
 if (values['prepared-bases']) {
   assert(!stockEveryday && !persistentDemo && !reused, 'Use --prepared-bases with a fresh isolated profile or the signed tweaked everyday launcher');
 }

@@ -26,7 +26,7 @@ The offline check uses a temporary archive and the bundled starter. The runtime 
 
 ## When the desktop version changes
 
-The builder stops if the stock fingerprint or exact matches differ. Build `26.1123.101703` is unverified. Use the [desktop porting workflow](../../../workflows/port-desktop-tweak.md) and the [28661 interaction checklist](verification.md#porting-checks). The [30866 packaged experiment](packaged-30866.md) has its own baseline, permissions notes, and commands.
+The builder stops if the stock fingerprint or exact matches differ. Build **33981 (`26.1201.41126`)** has an [isolated preview for local chat-row actions and Cmd+.](preview-33981.md). For another build, use the [desktop porting workflow](../../../workflows/port-desktop-tweak.md) and [interaction checklist](verification.md#porting-checks). The [30866 packaged experiment](packaged-30866.md) has its own baseline and commands.
 
 <a name="current-28661-verification"></a>
 <a name="earlier-offline-checks-on-build-28661"></a>

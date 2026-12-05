@@ -31,8 +31,8 @@ def change(before,after): return {'before':before,'after':after}
 # Wrap the app's own menu items, retaining their callbacks and checkbox state.
 helper='function orderRowMenu(items){let top=["fork","move-thread-to-project","move-to-project"].flatMap(id=>items.filter(e=>e.id===id)),rest=items.filter(e=>!top.includes(e));while(rest[0]?.type==="separator")rest.shift();return top.length&&rest.length?[...top,{id:"row-priority-separator",type:"separator"},...rest]:[...top,...rest]}function copyRowButton(copy){return(0,a.jsx)(ev.$,{color:"secondary",variant:"transparent",size:"3xs",uniform:!0,"aria-label":"Copy deep link",onPointerDown:e=>e.stopPropagation(),onClick:e=>{e.stopPropagation();copy()},children:(0,a.jsx)(w.ibM,{})})}function sectionButton(getItems){return(0,a.jsx)("span",{onPointerDown:e=>e.stopPropagation(),onClick:e=>e.stopPropagation(),onKeyDown:e=>e.stopPropagation(),children:(0,a.jsx)(x.t,{trigger:"click",align:"start",contentWidth:"xs",getItems:async()=>((await getItems())?.find(e=>e.id==="move-to-custom-section")?.submenu??[]),children:(0,a.jsx)(ev.$,{color:"secondary",variant:"transparent",size:"3xs",uniform:!0,"aria-label":"Section","aria-haspopup":"menu",children:STOCK_SECTION_ICON})})})}'
 
-def stock_section_icon(archive, data_start, entries):
-    entry = entries[NATIVE_MENU]
+def stock_section_icon(archive, data_start, entries, *, menu=NATIVE_MENU, jsx="a"):
+    entry = entries[menu]
     archive.seek(data_start + int(entry['offset']))
     data = archive.read(entry['size'])
     if hashlib.sha256(data).hexdigest() != entry['integrity']['hash']:
@@ -45,10 +45,10 @@ def stock_section_icon(archive, data_start, entries):
     for node in svg:
         if not node.tag.endswith('}path'):
             raise ValueError('Unexpected element in the stock Section glyph')
-        paths.append(f'(0,a.jsx)("path",{json.dumps(node.attrib)})')
+        paths.append(f'(0,{jsx}.jsx)("path",{json.dumps(node.attrib)})')
     if len(paths) != 6 or svg.get('viewBox') != '0 0 16 16':
         raise ValueError('The stock Section glyph has an unexpected shape')
-    return '(0,a.jsxs)("svg",{width:16,height:16,viewBox:"0 0 16 16","aria-hidden":true,children:[' + ','.join(paths) + ']})'
+    return f'(0,{jsx}.jsxs)("svg",{{width:16,height:16,viewBox:"0 0 16 16","aria-hidden":true,children:[' + ','.join(paths) + ']})'
 
 
 def chat_row_changes(section_icon):
@@ -114,7 +114,7 @@ def changes(section_icon):
             replacements.setdefault(name, []).extend(rules)
     return replacements
 
-def build(source, output, asar_tools):
+def build(source, output, asar_tools, *, header=HEADER, archive_rules=None):
     if output.exists() or source == output or output.suffix != '.asar':
         raise ValueError('Choose a new separate .asar output')
     if not (asar_tools / 'repack_asar.py').is_file():
@@ -127,11 +127,12 @@ def build(source, output, asar_tools):
         fixture = directory / 'fixture.asar'
         with source.open('rb') as archive:
             index, start, original_hash = read_index(archive)
-            if original_hash != HEADER:
+            if original_hash != header:
                 raise ValueError(f'Unexpected source ASAR header digest: {original_hash}')
-            icon = stock_section_icon(archive, start, dict(walk_entries(index)))
-        replacements = changes(icon)
-        result = create(source, fixture, {'sourceHeaderHash': HEADER, 'entries': replacements})
+            entries = dict(walk_entries(index))
+            replacements = (changes(stock_section_icon(archive, start, entries))
+                            if archive_rules is None else archive_rules(archive, start, entries))
+        result = create(source, fixture, {'sourceHeaderHash': header, 'entries': replacements})
         with fixture.open('rb') as archive:
             index, start, _ = read_index(archive)
             entries = dict(walk_entries(index))

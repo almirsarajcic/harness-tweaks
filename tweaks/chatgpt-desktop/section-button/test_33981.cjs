@@ -1,0 +1,64 @@
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const fixture = process.argv[2];
+assert(fixture, 'Pass the build 33981 fixture archive');
+const chunk = execFileSync('python3', ['-B', '-c', `
+import sys
+from build_33981 import DEFAULT_TOOLS, ROW
+sys.path.insert(0, str(DEFAULT_TOOLS))
+from repack_asar import read_index, walk_entries
+
+with open(sys.argv[1], "rb") as archive:
+    index, start, _ = read_index(archive)
+    row = dict(walk_entries(index))[ROW]
+    archive.seek(start + int(row["offset"]))
+    sys.stdout.buffer.write(archive.read(row["size"]))
+`, path.resolve(fixture)], { cwd: __dirname, encoding: 'utf8' });
+
+const start = chunk.indexOf('function tweak33981OrderMenu');
+const end = chunk.indexOf('function eK(e)', start);
+assert(start >= 0 && end > start);
+const node = (type, props) => ({ type, props });
+const context = {
+  o: { Fragment: 'fragment', jsx: node, jsxs: node },
+  eA: { $: 'nativeButton' }, C: { ibM: 'linkIcon' }, x: { t: 'nativeMenu' },
+};
+const { order, actions } = vm.runInNewContext(
+  chunk.slice(start, end) + '\n({ order: tweak33981OrderMenu, actions: tweak33981RowActions })',
+  context,
+);
+
+async function main() {
+  const fork = { id: 'fork', onSelect() {} };
+  const project = { id: 'move-thread-to-project', submenu: [] };
+  const archive = { id: 'archive-thread', onSelect() {} };
+  const [first, second, divider, last] = order([archive, fork, project]);
+  assert.deepEqual([first, second, last], [fork, project, archive]);
+  assert.equal(divider.type, 'separator');
+  const section = { checked: true, onSelect() {} };
+  const sectionMenu = { id: 'move-to-custom-section', submenu: [section] };
+  let copied = false;
+  let stopped = false;
+  const beforeOpen = () => {};
+  const more = {};
+  const tree = actions({
+    copy: () => { copied = true; },
+    getItems: async () => [sectionMenu],
+    beforeOpen,
+    more,
+  });
+  const [copy, wrapper, nativeMore] = tree.props.children;
+  copy.props.onClick({ stopPropagation: () => { stopped = true; } });
+  assert(copied && stopped);
+  assert.equal(nativeMore, more);
+  const picker = wrapper.props.children;
+  assert.equal(picker.props.onBeforeOpen, beforeOpen);
+  assert.equal((await picker.props.getItems())[0], section);
+  assert.equal(picker.props.children.props['aria-label'], 'Section');
+  console.log('Verified the compiled build 33981 wrapper with fixture menu and copy callbacks.');
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
