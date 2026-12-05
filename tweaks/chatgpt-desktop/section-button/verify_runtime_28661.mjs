@@ -20,14 +20,17 @@ const { values, positionals } = parseArgs({
     'recording-demo': { type: 'boolean' },
     'prepared-bases': { type: 'boolean' },
     'preview-33981': { type: 'boolean' },
+    'build-33981': { type: 'boolean' },
+    'check-only': { type: 'boolean' },
   },
   allowPositionals: true,
 });
 const bundle = resolve(positionals[0] ?? '/Applications/ChatGPT/ChatGPT-Stock.app');
 const archive = join(bundle, 'Contents/Resources/app.asar');
 const preview33981 = Boolean(values['preview-33981']);
-const webviewArchive = preview33981 ? join(bundle, 'Contents/Resources/webview.asar') : archive;
-const runtimePath = preview33981 ? '/assets/348410.747e20d74f.js' : '/assets/348410.136819d3b7.js';
+const build33981 = preview33981 || Boolean(values['build-33981']);
+const webviewArchive = build33981 ? join(bundle, 'Contents/Resources/webview.asar') : archive;
+const runtimePath = build33981 ? '/assets/348410.747e20d74f.js' : '/assets/348410.136819d3b7.js';
 const identity = 'anchor apple generic and identifier "com.openai.codex" and certificate leaf[subject.OU] = "2DC432GLL2"';
 
 function verifySignature() {
@@ -79,7 +82,7 @@ with Path(sys.argv[1]).open('rb') as archive:
 `;
   let chunks;
   try {
-    chunks = JSON.parse(execFileSync('python3', ['-B', '-c', extraction, webviewArchive, preview33981 ? '1' : '0', archive], {
+    chunks = JSON.parse(execFileSync('python3', ['-B', '-c', extraction, webviewArchive, build33981 ? '1' : '0', archive], {
       cwd: import.meta.dirname,
       env: { ...process.env, CHATGPT_TWEAK_WORKFLOW_DEMO: preparedBases ? '1' : '0' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -89,7 +92,7 @@ with Path(sys.argv[1]).open('rb') as archive:
     const message = String(error.stderr ?? '').trim();
     if (!message.startsWith('Unexpected signed renderer archive header:') && message !== 'Unexpected build 33981 app.asar header') throw error;
     const build = execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print CFBundleVersion', join(bundle, 'Contents/Info.plist')], { encoding: 'utf8' }).trim();
-    console.error(`This launcher expects build ${preview33981 ? 33981 : 28661}. This app is build ${build}. ${message}`);
+    console.error(`This launcher expects build ${build33981 ? 33981 : 28661}. This app is build ${build}. ${message}`);
     console.error('No tweaks were loaded. Open the updated ChatGPT app directly for the stock interface.');
     process.exit(1);
   }
@@ -263,8 +266,11 @@ const everyday = Boolean(values['everyday-profile'] || stockEveryday);
 const reused = values['reuse-test-profile'];
 const preparedBases = persistentDemo || Boolean(values['prepared-bases']);
 if (preview33981) {
-  assert(!everyday && !persistentDemo && !preparedBases && !values['test-new-backend'],
-    'The 33981 preview uses only a disposable profile and the bundled backend');
+  assert(!everyday, 'Use --build-33981 for the everyday profile');
+}
+if (build33981) {
+  assert(!stockEveryday && !persistentDemo && !preparedBases && !values['test-new-backend'],
+    'The 33981 port uses the bundled backend and the available 33981 tweak groups');
 }
 if (values['prepared-bases']) {
   assert(!stockEveryday && !persistentDemo && !reused, 'Use --prepared-bases with a fresh isolated profile or the signed tweaked everyday launcher');
@@ -272,7 +278,7 @@ if (values['prepared-bases']) {
 const newerBundle = '/Users/almirsarajcic/Library/Application Support/ChatGPT-Desktop-28661/Backend/0.171.0-alpha.13.2';
 const newerCli = `${newerBundle}/bin/codex`;
 const newerExecutable = `${newerBundle}/CodexCLI.app/Contents/MacOS/codex`;
-const useNewBackend = everyday || values['test-new-backend'];
+const useNewBackend = (everyday && !build33981) || values['test-new-backend'];
 const expectedHome = '/Users/almirsarajcic';
 if (persistentDemo) {
   assert(values['keep-open'], 'Persistent demo mode requires --keep-open');
@@ -281,7 +287,7 @@ if (persistentDemo) {
   assert.equal(homedir(), expectedHome, 'Unexpected user home');
 }
 if (everyday) {
-  assert(values['keep-open'], 'Everyday mode requires --keep-open');
+  assert(values['keep-open'] || values['check-only'], 'Everyday mode requires --keep-open');
   assert(!(stockEveryday && values['everyday-profile']), 'Select one everyday mode');
   assert.equal(bundle, stockEveryday ? '/Applications/ChatGPT/ChatGPT-Stock.app' : '/Applications/ChatGPT/ChatGPT-Tweaked.app', 'Everyday mode requires its exact signed bundle');
   assert(!reused && !values['test-new-backend'] && !values['check-sidebar-menu'], 'Everyday mode cannot use test-profile or diagnostic options');
@@ -293,6 +299,10 @@ const { factories, chunkIds } = stockEveryday
   : await loadReplacements({ preparedBases });
 if (stockEveryday) {
   execFileSync('python3', ['-B', '-c', `import sys; from pathlib import Path; import build; sys.path.insert(0,str(build.DEFAULT_TOOLS)); from repack_asar import read_index; f=Path(sys.argv[1]).open('rb'); assert read_index(f)[2] == build.HEADER`, archive], {cwd:import.meta.dirname});
+}
+if (values['check-only']) {
+  console.log(`OpenAI signature verified. ${Object.keys(factories).length} sidebar replacements ready for build ${build33981 ? 33981 : 28661}.`);
+  process.exit(0);
 }
 const temporaryDirectory = await realpath(tmpdir());
 const scratch = everyday ? null : persistentDemo ? join(expectedHome, 'Library/Application Support/ChatGPT-Desktop-28661', recordingDemo ? 'TweaksRecordingDemo' : 'TweaksDemo') : reused ? await realpath(reused) : await mkdtemp(join(temporaryDirectory, 'signed-section-check-'));
@@ -341,7 +351,10 @@ try {
   }
   if (everyday) {
     try {
-      execFileSync('python3', ['-B', join(import.meta.dirname, 'prepare_everyday_snapshot.py')], { stdio: 'inherit' });
+      const profileCheck = join(import.meta.dirname, 'prepare_everyday_snapshot.py');
+      // Build 33981 is already in everyday use with its bundled backend.
+      // Check for an idle profile before reopening it with renderer changes.
+      execFileSync('python3', ['-B', profileCheck, ...(build33981 ? ['--check-idle'] : [])], { stdio: 'inherit' });
     } catch (error) {
       if (error.status === 1) process.exit(1);
       throw error;

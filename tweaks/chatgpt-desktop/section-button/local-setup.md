@@ -8,10 +8,10 @@ Open [ChatGPT-Tweaks.command](</Applications/ChatGPT/Demos/ChatGPT-Tweaks.comman
 
 ## Everyday profile
 
-The [everyday launchers](/Users/almirsarajcic/Areas/ChatGPT-Section-Demo/README.md#everyday-use) use signed desktop 28661 and the retained signed 30866 backend. Choose Stock for the original UI or Tweaked for the sidebar changes.
+On this Mac, [ChatGPT-Tweaked.command](/Applications/ChatGPT/ChatGPT-Tweaked.command) checks the installed build. On 33981 it loads the two [ported groups](preview-33981.md) with that app’s bundled backend. It checks the bundle before switching from a running stock window. If the tweak startup fails after the switch, it reopens the updated app in stock mode.
 
-The app updater can replace the bundle at the Tweaked path. If its build changes, open that updated app directly for its stock UI. The old launcher checks the archive before launch. [33981 preview](preview-33981.md)
+For 28661, the [older everyday launchers](/Users/almirsarajcic/Areas/ChatGPT-Section-Demo/README.md#everyday-use) use the retained signed 30866 backend. The first 28661 everyday launch [takes a rollback snapshot](prepare_everyday_snapshot.py) after checking that the store is idle.
 
-Quit the current desktop before switching. The first everyday launch [takes a rollback snapshot](prepare_everyday_snapshot.py) after checking that the store is idle. Use one launcher at a time with the everyday profile. If Terminal reports a window discovery timeout after the app has opened, leave the launcher running while it retries.
+Use one launcher at a time with the everyday profile. If Terminal reports a window discovery timeout after the app has opened, leave the launcher running while it retries.
 
-To roll back the UI, quit Tweaked and reopen Stock. Before restoring any data from the snapshot, preserve newer turns and check the [conversation compatibility procedure](../../../repairs/chatgpt-desktop/conversation-compatibility.md).
+To return to stock UI on 33981, quit the tweaked window and open the same app bundle directly. Before using any older build or restoring a snapshot, check the [conversation compatibility procedure](../../../repairs/chatgpt-desktop/conversation-compatibility.md).

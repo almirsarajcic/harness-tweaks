@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Keep one rollback snapshot before first use of the signed everyday launcher."""
 
+import argparse
 import os
 import shutil
 import sqlite3
@@ -89,9 +90,16 @@ def prepare_snapshot():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check-idle', action='store_true', help='Check for open writers without making a snapshot')
+    args = parser.parse_args()
     os.umask(0o077)
     try:
-        prepare_snapshot()
+        if args.check_idle:
+            require_idle_profile()
+        else:
+            prepare_snapshot()
     except (OSError, RuntimeError, sqlite3.Error, subprocess.SubprocessError) as error:
         raise SystemExit(str(error)) from None
-    print(f'Rollback snapshot ready at {SNAPSHOT}')
+    if not args.check_idle:
+        print(f'Rollback snapshot ready at {SNAPSHOT}')
