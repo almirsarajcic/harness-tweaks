@@ -4,7 +4,9 @@ Start with one interaction you can describe and check on the stock app. For exam
 
 ## Try one example
 
-The supplied implementation targets signed ChatGPT desktop build **28661 (`26.1111.71025`)**. You need a matching stock app bundle, Python 3.11 or newer, Node.js 24, and macOS signing tools. Run these commands from the [implementation directory](../tweaks/chatgpt-desktop/section-button/) with your bundle path. The archive helper is bundled.
+Use the commands for your build. The example below targets signed ChatGPT desktop build **28661 (`26.1111.71025`)**. Build **33981 (`26.1201.41126`)** has its own preview recipe. [33981 commands and test coverage](../tweaks/chatgpt-desktop/section-button/preview-33981.md)
+
+For the 28661 example, you need a matching stock app bundle, Python 3.11 or newer, Node.js 24, and macOS signing tools. Run these commands from the [implementation directory](../tweaks/chatgpt-desktop/section-button/) with your bundle path. The archive helper is bundled.
 
 ```sh
 stock_app="/path/to/the/matching/ChatGPT.app"
@@ -23,7 +25,7 @@ The offline build writes a temporary archive and checks changed JavaScript. The 
 ## Test the desktop UI
 
 1. Run the offline checks, then launch with `--keep-open`. Use a disposable chat with a known section and confirm your driver is targeting the isolated window.
-2. Use the real foreground pointer for hover and clicks. In the Section example, check that the current section is marked, move the chat, then confirm it appears in the destination. Clear or restore its section and check that the same chat reopens. For Copy, read the clipboard back and compare the exact link. Capture the visible result after each important action.
+2. Use the real foreground pointer when you need to test hover. For clicks, use the exact test window and check what changed before repeating an action. In the Section example, check that the current section is marked, move the chat, then confirm it appears in the destination. Clear or restore its section and check that the same chat reopens. For Copy, read the clipboard back and compare the exact link.
 3. To automate this on macOS, use standalone CuaDriver. Check `cua-driver status` and `cua-driver permissions status` before testing. If Codex can’t operate your demo window, Claude Code with standalone CuaDriver is a tested option. If the window is unavailable, record the native check as pending. [CuaDriver setup and agent connections](https://cua.ai/docs/cua-driver/quickstart)
 
 ## Write your own change
