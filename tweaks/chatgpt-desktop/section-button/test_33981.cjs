@@ -26,8 +26,8 @@ const context = {
   o: { Fragment: 'fragment', jsx: node, jsxs: node },
   eA: { $: 'nativeButton' }, C: { ibM: 'linkIcon' }, x: { t: 'nativeMenu' },
 };
-const { order, actions } = vm.runInNewContext(
-  chunk.slice(start, end) + '\n({ order: tweak33981OrderMenu, actions: tweak33981RowActions })',
+const { order, actions, isBase, forkChoices } = vm.runInNewContext(
+  chunk.slice(start, end) + '\n({ order: tweak33981OrderMenu, actions: tweak33981RowActions, isBase: tweak33981IsBaseTitle, forkChoices: tweak33981ForkChoices })',
   context,
 );
 
@@ -38,6 +38,15 @@ async function main() {
   const [first, second, divider, last] = order([archive, fork, project]);
   assert.deepEqual([first, second, last], [fork, project, archive]);
   assert.equal(divider.type, 'separator');
+  assert(isBase('Base · Example · editorial · v1'));
+  assert(isBase('Base: Example'));
+  assert(!isBase('Base · Example · v1 (2)'));
+  assert(!isBase('Draft about the base'));
+  const forkLocal = { id: 'fork-into-local', onSelect() {} };
+  const forkWorktree = { id: 'fork-into-worktree', enabled: false, onSelect() {} };
+  assert.deepEqual(Array.from(forkChoices([{ id: 'fork', submenu: [forkLocal, forkWorktree] }])), [forkLocal]);
+  assert.deepEqual(Array.from(forkChoices([archive, forkLocal])), [forkLocal]);
+  assert.equal(forkChoices([{ id: 'fork', enabled: false, submenu: [forkLocal] }]).length, 0);
   const section = { checked: true, onSelect() {} };
   const sectionMenu = { id: 'move-to-custom-section', submenu: [section] };
   let copied = false;
@@ -46,11 +55,18 @@ async function main() {
   const more = {};
   const tree = actions({
     copy: () => { copied = true; },
-    getItems: async () => [sectionMenu],
+    getItems: async surface => {
+      assert.equal(surface, 'context-menu');
+      return [sectionMenu];
+    },
     beforeOpen,
     more,
   });
-  const [copy, wrapper, nativeMore] = tree.props.children;
+  const [noFork, copy, wrapper, nativeMore] = tree.props.children;
+  assert.equal(noFork, null);
+  const source = 'prepared-chat';
+  const baseTree = actions({ forkSource: source, getItems: () => [] });
+  assert.equal(baseTree.props.children[0].props.source, source);
   copy.props.onClick({ stopPropagation: () => { stopped = true; } });
   assert(copied && stopped);
   assert.equal(nativeMore, more);

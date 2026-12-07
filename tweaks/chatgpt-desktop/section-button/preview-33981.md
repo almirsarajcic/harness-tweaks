@@ -16,7 +16,9 @@ Use `--keep-open` for the [native UI checks](../../../workflows/create-desktop-t
 
 On 5 December 2026, the offline fixture verified 14,503 entries. The signed preview registered both replacements in a copy of the test profile. CuaDriver opened the Section picker with Focus checked, moved a local fixture to In progress, and restored it. Cmd+. opened New chat from a disposable conversation. The stock sidebar offered its own Remove from section action and New chat in Focus. The preview displayed Copy deep link on local rows. Exact native clipboard read-back and the held-Command hint still need checks.
 
-Cloud rows, batch selection changes, section shortcuts, the navigation rail, the mention picker, and prepared bases still require their own ports.
+On 7 December 2026, CuaDriver verified that an eligible local base displayed Fork before Copy and Section. Selecting **Continue in a new chat** opened a distinct local chat with **Continued from chat**, the selected base as its recorded parent, and an empty composer. Ordinary chats and generated copies such as `Base · Example · v1 (2)` had no inline Fork button.
+
+The inline Fork uses ChatGPT’s chat branching flow. Workflow-specific choices, base preparation, and Refresh still need to be ported, along with cloud rows, batch selection changes, section shortcuts, the navigation rail, and the mention picker.
 
 ## Everyday launch
 
