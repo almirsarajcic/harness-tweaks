@@ -8,7 +8,7 @@ Open [ChatGPT-Tweaks.command](</Applications/ChatGPT/Demos/ChatGPT-Tweaks.comman
 
 ## Everyday profile
 
-On this Mac, [ChatGPT-Tweaked.command](/Applications/ChatGPT/ChatGPT-Tweaked.command) checks the installed build. On 33981 it loads the two [ported groups](preview-33981.md) with that app’s bundled backend. It checks the bundle before switching from a running stock window. If the tweak startup fails after the switch, it reopens the updated app in stock mode.
+On this Mac, [ChatGPT-Tweaked.command](/Applications/ChatGPT/ChatGPT-Tweaked.command) checks the installed build. On 33981 it loads the two [ported groups](preview-33981.md) with that app’s bundled backend. It checks the bundle before switching from a running stock window and waits for the desktop profile to be released. If the tweak startup fails after the switch, it reopens the updated app in stock mode.
 
 For 28661, the [older everyday launchers](/Users/almirsarajcic/Areas/ChatGPT-Section-Demo/README.md#everyday-use) use the retained signed 30866 backend. The first 28661 everyday launch [takes a rollback snapshot](prepare_everyday_snapshot.py) after checking that the store is idle.
 

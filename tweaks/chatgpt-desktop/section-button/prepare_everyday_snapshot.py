@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep one rollback snapshot before first use of the signed everyday launcher."""
+"""Check desktop profile ownership or prepare the legacy rollback snapshot."""
 
 import argparse
 import os
@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+import time
 from contextlib import closing
 from pathlib import Path
 
@@ -29,6 +30,21 @@ WRITER_PATHS = (
 )
 
 
+def open_file_pids(files):
+    paths = [str(path) for path in files if path.exists()]
+    if not paths:
+        return set()
+    active = subprocess.run(
+        ['/usr/sbin/lsof', '-t', *paths],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if active.returncode not in (0, 1) or active.stderr:
+        raise RuntimeError('Could not confirm the everyday profile is idle.')
+    return {int(pid) for pid in active.stdout.split()}
+
+
 def require_idle_profile():
     processes = subprocess.check_output(['/bin/ps', '-axo', 'comm='], text=True)
     if any(line.strip() in WRITER_PATHS for line in processes.splitlines()):
@@ -37,16 +53,45 @@ def require_idle_profile():
     files = [CODEX_DATA / name for name in DATABASES]
     files.extend(CODEX_DATA.glob('*.sqlite-wal'))
     files.append(DESKTOP_PROFILE / 'Default' / 'Cookies')
-    active = subprocess.run(
-        ['/usr/sbin/lsof', '-t', *(str(path) for path in files if path.exists())],
+    if open_file_pids(files):
+        raise RuntimeError('The everyday profile is still in use by a Codex process. Wait for it to exit, then reopen this launcher.')
+
+
+def desktop_lock_pid(profile):
+    try:
+        lock = (profile / 'SingletonLock').readlink()
+    except FileNotFoundError:
+        return None
+    _, _, number = lock.name.rpartition('-')
+    if not number.isascii() or not number.isdigit() or int(number) < 1:
+        raise RuntimeError('The ChatGPT desktop profile has an unrecognized instance lock.')
+    owner = subprocess.run(
+        ['/bin/ps', '-ww', '-p', number, '-o', 'comm='],
         capture_output=True,
         text=True,
         check=False,
     )
-    if active.returncode not in (0, 1) or active.stderr:
-        raise RuntimeError('Could not confirm the everyday profile is idle.')
-    if active.stdout.strip():
-        raise RuntimeError('The everyday profile is still in use by a Codex process. Wait for it to exit, then reopen this launcher.')
+    if owner.returncode not in (0, 1) or owner.stderr:
+        raise RuntimeError('Could not identify the ChatGPT desktop profile owner.')
+    if Path(owner.stdout.strip()).name in ('ChatGPT', 'Codex'):
+        return int(number)
+    return None
+
+
+def wait_for_desktop_profile(profile, timeout=5):
+    """Only the Electron profile needs exclusive ownership for a renderer switch."""
+    cookies = [profile / 'Default' / name for name in
+               ('Cookies', 'Cookies-wal', 'Network/Cookies', 'Network/Cookies-wal')]
+    deadline = time.monotonic() + timeout
+    while True:
+        lock_pid = desktop_lock_pid(profile)
+        owners = {lock_pid} if lock_pid else open_file_pids(cookies)
+        if not owners:
+            return
+        if time.monotonic() >= deadline:
+            pids = ', '.join(str(pid) for pid in sorted(owners))
+            raise RuntimeError(f'The ChatGPT desktop profile is still open (PID {pids}).')
+        time.sleep(0.25)
 
 
 def verify_snapshot(snapshot):
@@ -91,15 +136,16 @@ def prepare_snapshot():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check-idle', action='store_true', help='Check for open writers without making a snapshot')
+    parser.add_argument('--check-desktop-profile', type=Path, metavar='PATH',
+                        help='Wait for the Electron profile to become free')
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        if args.check_idle:
-            require_idle_profile()
+        if args.check_desktop_profile:
+            wait_for_desktop_profile(args.check_desktop_profile)
         else:
             prepare_snapshot()
     except (OSError, RuntimeError, sqlite3.Error, subprocess.SubprocessError) as error:
         raise SystemExit(str(error)) from None
-    if not args.check_idle:
+    if not args.check_desktop_profile:
         print(f'Rollback snapshot ready at {SNAPSHOT}')

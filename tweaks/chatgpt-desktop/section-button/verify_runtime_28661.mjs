@@ -349,12 +349,12 @@ try {
     env.CODEX_CLI_PATH = newerCli;
     console.log(`${everyday ? 'Everyday' : 'Disposable test'} backend override: ${newerCli}`);
   }
-  if (everyday) {
+  if (build33981 || everyday) {
     try {
       const profileCheck = join(import.meta.dirname, 'prepare_everyday_snapshot.py');
-      // Build 33981 is already in everyday use with its bundled backend.
-      // Check for an idle profile before reopening it with renderer changes.
-      execFileSync('python3', ['-B', profileCheck, ...(build33981 ? ['--check-idle'] : [])], { stdio: 'inherit' });
+      // 33981 uses the same backend as stock. Only the desktop profile needs
+      // exclusive ownership when switching renderers.
+      execFileSync('python3', ['-B', profileCheck, ...(build33981 ? ['--check-desktop-profile', profile] : [])], { stdio: 'inherit' });
     } catch (error) {
       if (error.status === 1) process.exit(1);
       throw error;

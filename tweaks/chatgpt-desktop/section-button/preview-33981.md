@@ -20,4 +20,4 @@ Cloud rows, batch selection changes, section shortcuts, the navigation rail, the
 
 ## Everyday launch
 
-The local `ChatGPT-Tweaked.command` selects the 33981 port when that build is installed. It uses the current app’s bundled backend and checks that the everyday profile is idle before starting. The launcher’s `--check` option verifies the signature and replacement definitions without opening or closing an app. The local preflight confirmed both replacements. [Local launchers and rollback](local-setup.md#everyday-profile)
+The local `ChatGPT-Tweaked.command` selects the 33981 port when that build is installed. It uses the current app’s bundled backend and waits for exclusive access to the Electron profile. Other processes can continue using the shared Codex database. The launcher’s `--check` option verifies the signature and replacement definitions before opening or closing an app. [Local launchers and rollback](local-setup.md#everyday-profile)
