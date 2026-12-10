@@ -36,6 +36,27 @@ const { order, actions, isBase, forkChoices } = vm.runInNewContext(
   context,
 );
 
+function checkMultiSelection() {
+  const start = chunk.indexOf('const tweak36969Selections');
+  const end = chunk.indexOf('let A=(0,r.vP)(d.u,null)', start);
+  assert(start >= 0 && end > start);
+  const document = new EventTarget();
+  const scope = { keys: new Set(['open-chat']), get: () => scope.keys };
+  const { toggle, hasSelection } = vm.runInNewContext(
+    chunk.slice(start, end) + '\n({ toggle: tweak36969ToggleSelection, hasSelection: tweak36969HasSelection })',
+    { document, AbortController, v: { iS: (scope, keys) => { scope.keys = keys; } } },
+  );
+  assert.equal(hasSelection(scope), false);
+  toggle(scope, 'second-chat');
+  toggle(scope, 'third-chat');
+  assert.deepEqual([...scope.keys], ['second-chat', 'third-chat']);
+  toggle(scope, 'second-chat');
+  assert.deepEqual([...scope.keys], ['third-chat']);
+  document.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+  assert.equal(scope.keys.size, 0);
+  assert.equal(hasSelection(scope), false);
+}
+
 async function main() {
   const fork = { id: 'fork', onSelect() {} };
   const project = { id: 'move-thread-to-project', submenu: [] };
@@ -79,6 +100,7 @@ async function main() {
   assert.equal(picker.props.onBeforeOpen, beforeOpen);
   assert.equal((await picker.props.getItems())[0], section);
   assert.equal(picker.props.children.props['aria-label'], 'Section');
+  if (build === '36969') checkMultiSelection();
   console.log(`Verified the compiled build ${build} wrapper with fixture menu and copy callbacks.`);
 }
 

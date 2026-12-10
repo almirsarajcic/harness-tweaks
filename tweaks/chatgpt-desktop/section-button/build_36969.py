@@ -11,6 +11,114 @@ ROW = "webview/assets/async/364303.7687d81fbf.js"
 CHAT = "webview/assets/async/949260.10b0246b99.js"
 NATIVE_MENU = "webview/assets/async/601050.b4312a8bdf.js"
 
+MULTI_SELECTION = r'''
+const tweak36969Selections = new WeakMap();
+const tweak36969SelectionKeys = new WeakSet();
+function tweak36969HasSelection(scope) {
+  return tweak36969SelectionKeys.has(scope.get(v.GV));
+}
+function tweak36969ClearSelection(scope) {
+  const state = tweak36969Selections.get(scope);
+  if (!state) return;
+  state.events.abort();
+  if (tweak36969HasSelection(scope)) (0,v.iS)(scope, new Set());
+  tweak36969Selections.delete(scope);
+}
+function tweak36969ToggleSelection(scope, key) {
+  const state = tweak36969Selections.get(scope);
+  const keys = new Set(tweak36969HasSelection(scope) ? scope.get(v.GV) : []);
+  if (!keys.delete(key)) keys.add(key);
+  if (!keys.size) {
+    tweak36969ClearSelection(scope);
+    return;
+  }
+  state?.events.abort();
+  const events = new AbortController();
+  const options = {capture:true, signal:events.signal};
+  const clear = () => tweak36969ClearSelection(scope);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") clear();
+  }, options);
+  document.addEventListener("click", event => {
+    if (!event.metaKey && !event.ctrlKey && event.target instanceof Element &&
+        !event.target.closest('[role="menu"],[role="menuitem"],[role="menuitemcheckbox"]')) clear();
+  }, options);
+  tweak36969SelectionKeys.add(keys);
+  tweak36969Selections.set(scope, {events});
+  (0,v.iS)(scope, keys);
+}
+'''
+
+BATCH_MENU = r'''
+function tweak36969BatchMenu({scope, items, keys, onSelect}) {
+  const threads = keys.map(key => scope.get(u.hQ, key));
+  if (threads.some(thread => thread?.kind !== "local" || !thread.conversationId)) return [];
+  const links = threads.map(({hostId, conversationId, summary}) => {
+    const host = hostId ?? summary?.hostId ?? i.fI;
+    const access = (0,tweak36969ThreadAccess.p)(scope, host, conversationId);
+    const link = `codex://threads/${conversationId}`;
+    return host === i.fI && access == null ? link : (0,tweak36969ThreadLink.Ch)(link, host, access);
+  });
+  const copy = {
+    id:"copy-selected-deep-links", icon:tweak36969BatchIcons.ibM,
+    message:{id:"sidebar.copySelectedDeepLinks",defaultMessage:"Copy deep links"},
+    onSelect:()=>tweak36969Clipboard.lW([...new Set(links)].join("\n"))
+  };
+  if (!items.some(item => item.id === "move-to-custom-section")) return [copy];
+  const pinned = scope.get(d.XM);
+  const section = (0,l.Rc)(scope, keys.map(s.h8), {
+    isPinned:true, threadHostId:i.fI,
+    onUnpin:async itemKey => {
+      const key = keys.find(key => (0,s.h8)(key) === itemKey);
+      const thread = scope.get(u.hQ, key);
+      const id = (0,g.a)(thread);
+      const isPinned = id == null ? thread?.pendingWorktree?.isPinned === true : pinned.includes(id);
+      return !isPinned || await onSelect("unpin-thread", key) !== false;
+    }
+  })[0];
+  if (!section) return [copy];
+  const submenu = section.submenu.flatMap(item => {
+    const remove = item.id === "remove-from-custom-section";
+    if (!remove && !item.id.startsWith("move-to-custom-section:")) return [];
+    return [{
+      ...item,
+      ...(remove ? {id:"clear-selected-sections", messageValues:void 0,
+        message:{id:"sidebar.customSections.clearSelected",defaultMessage:"Clear section"}} : {}),
+      onSelect:()=> {
+        item.onSelect();
+        tweak36969Multi.clearTweakSelection(scope);
+      }
+    }];
+  });
+  return [copy, {...section, submenu}];
+}
+'''
+
+
+def multi_select_changes():
+    return {ROW: [
+        change('let A=(0,r.vP)(d.u,null),y=(0,o.Q8)(d.u,',
+               MULTI_SELECTION + 'let A=(0,r.vP)(d.u,null),y=(0,o.Q8)(d.u,'),
+        change("return n(v.Co)&&e.size>1&&null!=o&&e.has(o)&&e.has(t)",
+               "return n(v.Co)&&e.has(t)&&(tweak36969SelectionKeys.has(e)||e.size>1&&null!=o&&e.has(o))"),
+        change("return e.get(v.Co)&&null!=o&&n.has(o)&&n.has(t)?Array.from(n):[t]",
+               "return e.get(v.Co)&&n.has(t)&&(tweak36969SelectionKeys.has(n)||null!=o&&n.has(o))?Array.from(n):[t]"),
+        change("Cp:w,Q7:S,Ry:y,p:function",
+               "Cp:w,Q7:S,Ry:y,hasTweakSelection:tweak36969HasSelection,clearTweakSelection:tweak36969ClearSelection,p:function"),
+        change('if(null==l||"remote"===l.kind||null!=t.target.closest("[data-interactive-row-link]")',
+               'if(l?.kind==="local"&&t.button===0&&t.metaKey&&!t.ctrlKey&&!t.altKey&&!t.shiftKey&&M(r)&&'
+               'r.getAttribute("data-app-action-sidebar-thread-host-id")===u.fI&&null!=e.get(c.ic,l.threadId)){'
+               't.preventDefault();t.stopPropagation();tweak36969ToggleSelection(e,l.key);return}'
+               'if(null==l||"remote"===l.kind||null!=t.target.closest("[data-interactive-row-link]")'),
+        change('v=n("xthX");let m=new Set(["pin-thread"',
+               'v=n("xthX"),tweak36969Multi=n("CwF3"),tweak36969BatchIcons=n("bVeK"),'
+               'tweak36969Clipboard=n("aepO"),tweak36969ThreadAccess=n("R54d"),tweak36969ThreadLink=n("Bc5r");'
+               + BATCH_MENU + 'let m=new Set(["pin-thread"'),
+        change("if(f.length<2)return t;let b=t.filter(e=>m.has(e.id))",
+               "if(f.length<2)return t;if(tweak36969Multi.hasTweakSelection(e))"
+               "return tweak36969BatchMenu({scope:e,items:t,keys:f,onSelect:c});let b=t.filter(e=>m.has(e.id))"),
+    ]}
+
 
 def chat_row_changes(icon):
     helper = (ROW_HELPERS.replace("tweak33981", "tweak36969")
@@ -64,13 +172,15 @@ def archive_rules(archive, start, entries):
     available = {
         "chat-row-actions": lambda: chat_row_changes(stock_section_icon(archive, start, entries, menu=NATIVE_MENU, jsx="o")),
         "hide-dot-new-chat": hide_dot_changes,
+        "multi-select": multi_select_changes,
     }
     selected = selected_tweaks(available)
-    return {
-        path: changes
-        for name, contribution in available.items() if name in selected
-        for path, changes in contribution().items()
-    }
+    rules = {}
+    for name, contribution in available.items():
+        if name in selected:
+            for path, changes in contribution().items():
+                rules.setdefault(path, []).extend(changes)
+    return rules
 
 
 if __name__ == "__main__":
