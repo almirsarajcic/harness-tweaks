@@ -4,10 +4,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const fixture = process.argv[2];
-assert(fixture, 'Pass the build 33981 fixture archive');
+const build = process.argv[3] ?? '33981';
+assert(fixture, 'Pass the fixture archive');
+assert(['33981', '36969'].includes(build), 'Pass a supported split archive build');
 const chunk = execFileSync('python3', ['-B', '-c', `
-import sys
-from build_33981 import DEFAULT_TOOLS, ROW
+import importlib, sys
+from build import DEFAULT_TOOLS
+ROW = importlib.import_module(f"build_{sys.argv[2]}").ROW
 sys.path.insert(0, str(DEFAULT_TOOLS))
 from repack_asar import read_index, walk_entries
 
@@ -16,18 +19,20 @@ with open(sys.argv[1], "rb") as archive:
     row = dict(walk_entries(index))[ROW]
     archive.seek(start + int(row["offset"]))
     sys.stdout.buffer.write(archive.read(row["size"]))
-`, path.resolve(fixture)], { cwd: __dirname, encoding: 'utf8' });
+`, path.resolve(fixture), build], { cwd: __dirname, encoding: 'utf8' });
 
-const start = chunk.indexOf('function tweak33981OrderMenu');
-const end = chunk.indexOf('function eK(e)', start);
+const helper = `tweak${build}`;
+const start = chunk.indexOf(`function ${helper}OrderMenu`);
+const end = chunk.indexOf(build === '36969' ? 'function eD(e)' : 'function eK(e)', start);
 assert(start >= 0 && end > start);
 const node = (type, props) => ({ type, props });
 const context = {
   o: { Fragment: 'fragment', jsx: node, jsxs: node },
   eA: { $: 'nativeButton' }, C: { ibM: 'linkIcon' }, x: { t: 'nativeMenu' },
 };
+Object.assign(context, { ek: context.eA, y: context.C, A: context.x });
 const { order, actions, isBase, forkChoices } = vm.runInNewContext(
-  chunk.slice(start, end) + '\n({ order: tweak33981OrderMenu, actions: tweak33981RowActions, isBase: tweak33981IsBaseTitle, forkChoices: tweak33981ForkChoices })',
+  chunk.slice(start, end) + `\n({ order: ${helper}OrderMenu, actions: ${helper}RowActions, isBase: ${helper}IsBaseTitle, forkChoices: ${helper}ForkChoices })`,
   context,
 );
 
@@ -74,7 +79,7 @@ async function main() {
   assert.equal(picker.props.onBeforeOpen, beforeOpen);
   assert.equal((await picker.props.getItems())[0], section);
   assert.equal(picker.props.children.props['aria-label'], 'Section');
-  console.log('Verified the compiled build 33981 wrapper with fixture menu and copy callbacks.');
+  console.log(`Verified the compiled build ${build} wrapper with fixture menu and copy callbacks.`);
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

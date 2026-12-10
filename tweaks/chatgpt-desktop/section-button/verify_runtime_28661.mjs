@@ -21,6 +21,7 @@ const { values, positionals } = parseArgs({
     'prepared-bases': { type: 'boolean' },
     'preview-33981': { type: 'boolean' },
     'build-33981': { type: 'boolean' },
+    'build-36969': { type: 'boolean' },
     'check-only': { type: 'boolean' },
   },
   allowPositionals: true,
@@ -28,9 +29,15 @@ const { values, positionals } = parseArgs({
 const bundle = resolve(positionals[0] ?? '/Applications/ChatGPT/ChatGPT-Stock.app');
 const archive = join(bundle, 'Contents/Resources/app.asar');
 const preview33981 = Boolean(values['preview-33981']);
-const build33981 = preview33981 || Boolean(values['build-33981']);
-const webviewArchive = build33981 ? join(bundle, 'Contents/Resources/webview.asar') : archive;
-const runtimePath = build33981 ? '/assets/348410.747e20d74f.js' : '/assets/348410.136819d3b7.js';
+assert(!(values['build-36969'] && (preview33981 || values['build-33981'])), 'Select one app build');
+const appBuild = values['build-36969'] ? 36969 : preview33981 || values['build-33981'] ? 33981 : 28661;
+const splitArchive = appBuild !== 28661;
+const webviewArchive = splitArchive ? join(bundle, 'Contents/Resources/webview.asar') : archive;
+const runtimePath = {
+  28661: '/assets/348410.136819d3b7.js',
+  33981: '/assets/348410.747e20d74f.js',
+  36969: '/assets/348410.9d4100e689.js',
+}[appBuild];
 const identity = 'anchor apple generic and identifier "com.openai.codex" and certificate leaf[subject.OU] = "2DC432GLL2"';
 
 function verifySignature() {
@@ -53,24 +60,24 @@ async function verifyNewBackend(parentPid, expectedExecutable) {
 
 async function loadReplacements({ preparedBases }) {
   const extraction = `
-import json, sys
+import importlib, json, sys
 from pathlib import Path
 import build
 sys.path.insert(0, str(build.DEFAULT_TOOLS))
 from repack_asar import apply_replacements, read_index, walk_entries
-preview = sys.argv[2] == "1"
-if preview:
-    import build_33981
+app_build = int(sys.argv[2])
+split_build = importlib.import_module(f"build_{app_build}") if app_build != 28661 else None
+if split_build:
     with Path(sys.argv[3]).open('rb') as main_archive:
-        if read_index(main_archive)[2] != build_33981.APP_HEADER:
-            raise SystemExit("Unexpected build 33981 app.asar header")
-expected = build_33981.HEADER if preview else build.HEADER
+        if read_index(main_archive)[2] != split_build.APP_HEADER:
+            raise SystemExit(f"Unexpected build {app_build} app.asar header")
+expected = split_build.HEADER if split_build else build.HEADER
 with Path(sys.argv[1]).open('rb') as archive:
     index, data_start, header = read_index(archive)
     if header != expected:
         raise SystemExit(f'Unexpected signed renderer archive header: {header}')
     entries = dict(walk_entries(index))
-    changes = (build_33981.archive_rules(archive, data_start, entries) if preview
+    changes = (split_build.archive_rules(archive, data_start, entries) if split_build
         else build.changes(build.stock_section_icon(archive, data_start, entries)))
     original = {}
     for name in changes:
@@ -82,7 +89,7 @@ with Path(sys.argv[1]).open('rb') as archive:
 `;
   let chunks;
   try {
-    chunks = JSON.parse(execFileSync('python3', ['-B', '-c', extraction, webviewArchive, build33981 ? '1' : '0', archive], {
+    chunks = JSON.parse(execFileSync('python3', ['-B', '-c', extraction, webviewArchive, String(appBuild), archive], {
       cwd: import.meta.dirname,
       env: { ...process.env, CHATGPT_TWEAK_WORKFLOW_DEMO: preparedBases ? '1' : '0' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -90,9 +97,9 @@ with Path(sys.argv[1]).open('rb') as archive:
     }));
   } catch (error) {
     const message = String(error.stderr ?? '').trim();
-    if (!message.startsWith('Unexpected signed renderer archive header:') && message !== 'Unexpected build 33981 app.asar header') throw error;
+    if (!message.startsWith('Unexpected signed renderer archive header:') && message !== `Unexpected build ${appBuild} app.asar header`) throw error;
     const build = execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print CFBundleVersion', join(bundle, 'Contents/Info.plist')], { encoding: 'utf8' }).trim();
-    console.error(`This launcher expects build ${build33981 ? 33981 : 28661}. This app is build ${build}. ${message}`);
+    console.error(`This launcher expects build ${appBuild}. This app is build ${build}. ${message}`);
     console.error('No tweaks were loaded. Open the updated ChatGPT app directly for the stock interface.');
     process.exit(1);
   }
@@ -268,9 +275,9 @@ const preparedBases = persistentDemo || Boolean(values['prepared-bases']);
 if (preview33981) {
   assert(!everyday, 'Use --build-33981 for the everyday profile');
 }
-if (build33981) {
+if (splitArchive) {
   assert(!stockEveryday && !persistentDemo && !preparedBases && !values['test-new-backend'],
-    'The 33981 port uses the bundled backend and the available 33981 tweak groups');
+    `The ${appBuild} port uses the bundled backend and its available tweak groups`);
 }
 if (values['prepared-bases']) {
   assert(!stockEveryday && !persistentDemo && !reused, 'Use --prepared-bases with a fresh isolated profile or the signed tweaked everyday launcher');
@@ -278,7 +285,7 @@ if (values['prepared-bases']) {
 const newerBundle = '/Users/almirsarajcic/Library/Application Support/ChatGPT-Desktop-28661/Backend/0.171.0-alpha.13.2';
 const newerCli = `${newerBundle}/bin/codex`;
 const newerExecutable = `${newerBundle}/CodexCLI.app/Contents/MacOS/codex`;
-const useNewBackend = (everyday && !build33981) || values['test-new-backend'];
+const useNewBackend = (everyday && !splitArchive) || values['test-new-backend'];
 const expectedHome = '/Users/almirsarajcic';
 if (persistentDemo) {
   assert(values['keep-open'], 'Persistent demo mode requires --keep-open');
@@ -301,7 +308,7 @@ if (stockEveryday) {
   execFileSync('python3', ['-B', '-c', `import sys; from pathlib import Path; import build; sys.path.insert(0,str(build.DEFAULT_TOOLS)); from repack_asar import read_index; f=Path(sys.argv[1]).open('rb'); assert read_index(f)[2] == build.HEADER`, archive], {cwd:import.meta.dirname});
 }
 if (values['check-only']) {
-  console.log(`OpenAI signature verified. ${Object.keys(factories).length} sidebar replacements ready for build ${build33981 ? 33981 : 28661}.`);
+  console.log(`OpenAI signature verified. ${Object.keys(factories).length} sidebar replacements ready for build ${appBuild}.`);
   process.exit(0);
 }
 const temporaryDirectory = await realpath(tmpdir());
@@ -349,12 +356,10 @@ try {
     env.CODEX_CLI_PATH = newerCli;
     console.log(`${everyday ? 'Everyday' : 'Disposable test'} backend override: ${newerCli}`);
   }
-  if (build33981 || everyday) {
+  if (splitArchive || everyday) {
     try {
       const profileCheck = join(import.meta.dirname, 'prepare_everyday_snapshot.py');
-      // 33981 uses the same backend as stock. Only the desktop profile needs
-      // exclusive ownership when switching renderers.
-      execFileSync('python3', ['-B', profileCheck, ...(build33981 ? ['--check-desktop-profile', profile] : [])], { stdio: 'inherit' });
+      execFileSync('python3', ['-B', profileCheck, ...(splitArchive ? ['--check-desktop-profile', profile] : [])], { stdio: 'inherit' });
     } catch (error) {
       if (error.status === 1) process.exit(1);
       throw error;

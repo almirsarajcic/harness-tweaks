@@ -3,7 +3,7 @@
 
 # My ChatGPT desktop setup
 
-This is my full sidebar setup for signed build **28661 (`26.1111.71025`)**. Start with the [reusable recipe](../../workflows/create-desktop-tweak.md) to try one change in a fresh profile. For **33981 (`26.1201.41126`)**, see [the isolated preview and its coverage](section-button/preview-33981.md).
+This is my full sidebar setup for signed build **28661 (`26.1111.71025`)**. Start with the [reusable recipe](../../workflows/create-desktop-tweak.md) to try one change in a fresh profile. For the later builds, see the [33981 coverage](section-button/preview-33981.md) and [36969 coverage](section-button/preview-36969.md).
 
 <a name="behaviors"></a>
 

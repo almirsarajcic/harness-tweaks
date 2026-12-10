@@ -26,7 +26,9 @@ The offline check uses a temporary archive and the bundled starter. The runtime 
 
 ## When the desktop version changes
 
-The builder stops if the stock fingerprint or exact matches differ. Build **33981 (`26.1201.41126`)** has an [isolated preview for local chat-row actions and Cmd+.](preview-33981.md). For another build, use the [desktop porting workflow](../../../workflows/port-desktop-tweak.md) and [interaction checklist](verification.md#porting-checks). The [30866 packaged experiment](packaged-30866.md) has its own baseline and commands.
+The builder stops if the stock fingerprint or exact matches differ. Builds 36969 and 33981 support local chat-row actions and the `⌘.` shortcut. [36969 coverage](preview-36969.md) · [33981 coverage](preview-33981.md)
+
+For a new build, see the [desktop porting workflow](../../../workflows/port-desktop-tweak.md) and [interaction checklist](verification.md#porting-checks). The [30866 packaged experiment](packaged-30866.md) has its own baseline and commands.
 
 <a name="current-28661-verification"></a>
 <a name="earlier-offline-checks-on-build-28661"></a>

@@ -7,7 +7,7 @@ Recipes for repairing and customizing the AI apps you already use. I keep the co
 
 ## Tweaks
 
-I started by putting the Section button on the ChatGPT sidebar. My setup also adds shortcuts, multi-select, and controls for project bases. You can try one tweak on its own or use the same recipe to make a different change. The full setup targets signed build 28661. Build 33981 has a smaller preview for local chat-row actions and the New chat shortcut. [Make a desktop UI tweak](workflows/create-desktop-tweak.md) · [My ChatGPT desktop setup](tweaks/chatgpt-desktop/README.md) · [33981 preview](tweaks/chatgpt-desktop/section-button/preview-33981.md)
+I started by putting the Section button on the ChatGPT sidebar. My setup also adds shortcuts, multi-select, and controls for project bases. You can try one tweak on its own or use the same recipe to make a different change. The full setup targets signed build 28661. Builds 33981 and 36969 support local chat-row actions and the New chat shortcut. [Make a desktop UI tweak](workflows/create-desktop-tweak.md) · [My ChatGPT desktop setup](tweaks/chatgpt-desktop/README.md) · [36969 checks](tweaks/chatgpt-desktop/section-button/preview-36969.md)
 
 ## Testing
 
