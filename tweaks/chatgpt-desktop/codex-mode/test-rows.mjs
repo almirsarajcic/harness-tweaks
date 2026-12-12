@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {replacements} from './rows.mjs';
+
+const archive=await readFile(process.argv[2]);
+const entries=JSON.parse(archive.subarray(16,16+archive.readUInt32LE(12))).files.webview.files.assets.files.async.files;
+const start=8+archive.readUInt32LE(4);
+const result=await replacements(async name=>{const item=entries[name];assert(item,name);const bytes=archive.subarray(start+Number(item.offset),start+Number(item.offset)+item.size);return (await import('data:text/javascript;base64,'+bytes.toString('base64'))).__webpack_modules__});
+assert.deepEqual(Object.keys(result),['CwF3','eQ5p','oprL']);
+const source=result.oprL;
+const helpers=source.slice(source.indexOf('function tweakOrder('),source.indexOf('function tweakMap('));
+const {order,base,choices}=vm.runInNewContext(helpers+';({order:tweakOrder,base:tweakBase,choices:tweakChoices})');
+const fork={id:'fork',submenu:[{id:'fork-into-local',onSelect(){}}]}, project={id:'move-thread-to-project'}, other={id:'rename'};
+assert.deepEqual(Array.from(order([other,project,fork]),x=>x.id),['fork','move-thread-to-project','tweak-row-separator','rename']);
+assert(base('Base · Planning'));assert(!base('Base · Planning (2)'));assert(!base('Other'));
+assert.equal(choices([fork]).length,1);assert.equal(choices([{...fork,enabled:false}]).length,0);
+const mapSource=source.slice(source.indexOf('function tweakMap('),source.indexOf('function tweakRows('));
+const map=vm.runInNewContext(mapSource+';tweakMap');
+const pending=Promise.resolve();
+const native={updates:[pending],read:()=>[{id:'move-to-custom-section',submenu:[{id:'target'}]}]};
+const mapped=map(()=>native,items=>items.find(item=>item.id==='move-to-custom-section').submenu)();
+assert.equal(mapped.updates[0],pending);assert.equal(mapped.read()[0].id,'target');
+const selection=result.CwF3;
+assert(selection.includes('t.preventDefault();t.stopPropagation();tweakToggleSelection(e,a.key);return'));
+assert(selection.includes('"remote"===a.kind'));
+assert(result.eQ5p.includes('tweakMulti.hasTweakSelection(e)'));
+console.log('Row factories matched and parsed; ordering, base eligibility, fork choices and selection hooks verified.');

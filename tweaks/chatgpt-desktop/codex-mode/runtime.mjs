@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {transform as transformSidebar} from './sidebar.mjs';
 import {createHash} from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
@@ -45,8 +46,8 @@ const after=`:s=h[20],(0,d.useEffect)(()=>{
 const trigger='codexAvailable:R,navigationHeading:E,disabled:M,mode:T';
 const source=String(xefq);
 for(const marker of [before,trigger])assert.equal(source.split(marker).length,2,marker);
-const factories={xefq:source.replace(before,after).replace(trigger,trigger.replace('disabled:M','disabled:M||T==="codex"'))};
-const modules=['./model.mjs','./verified-sidebar.mjs'];
+const factories={xefq:transformSidebar(source.replace(before,after).replace(trigger,trigger.replace('disabled:M','disabled:M||T==="codex"')))};
+const modules=['./model.mjs','./sidebar.mjs','./rows.mjs','./mentions.mjs'];
 for(const name of modules){
  const {replacements}=await import(new URL(name,import.meta.url));
  const added=await replacements(chunk);

@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import { transform, replacements } from './sidebar.mjs';
+
+const archive = await readFile(process.argv[2]);
+const entries = JSON.parse(archive.subarray(16, 16 + archive.readUInt32LE(12))).files.webview.files.assets.files.async.files;
+const start = 8 + archive.readUInt32LE(4);
+const item = entries['925098.bb78be93a0.js'];
+const bytes = archive.subarray(start + Number(item.offset), start + Number(item.offset) + item.size);
+const modules = (await import('data:text/javascript;base64,' + bytes.toString('base64'))).__webpack_modules__;
+const source = String(modules.xefq);
+const patched = transform(source);
+new Function(`return (${patched})`);
+assert.match(patched, /e=e\.filter\(e=>e\.id!==ia\.Ke\.orbit\.destinationId\)/);
+assert.match(patched, /let r=\[ia\.Ke\.scheduled\]/);
+const extra = await replacements(async () => modules);
+for (const source of Object.values(extra)) new Function(`return (${source})`);
+assert.match(extra.US4D, /sidebarNew\(\{selectChat:!0\}\)/);
+assert.match(extra.JyhB, /builtin:orbit/);
+assert.match(extra.D8ee, /data-tweak-section/);
+assert.match(patched, /data-app-action-sidebar-thread-row/);
+assert.match(patched, /let tM=S\.filter\(e=>e\.id!==n8\.Z0\.automations\),/);
+assert.throws(() => transform('different build'));
+console.log('Sidebar 38863 transform checks passed');
+const helper = patched.slice(patched.indexOf('function sidebarSectionNavigation()'), patched.indexOf('function pQ(e){'));
+let handler, observe;
+class MockElement {}
+const toggle = { click() { section.collapsed = !section.collapsed; }, scrollIntoView() {} };
+let opened = 0;
+const row = { matches: () => true, click: () => opened++ };
+const section = { dataset: { tweakSection: 'custom:one' }, collapsed: true, getClientRects: () => [1], getAttribute: () => String(section.collapsed), querySelector: () => toggle, querySelectorAll: () => [row] };
+const mockWindow = { addEventListener: (_, fn) => { handler = fn; } };
+new Function('window', 'document', 'Element', 'MutationObserver', `${helper};sidebarSectionNavigation()`)(mockWindow, { body: {}, querySelectorAll: () => [section] }, MockElement, class { constructor(fn) { observe = fn; } observe() {} });
+const key = (altKey) => ({ code: 'Digit1', ctrlKey: true, altKey, target: {}, preventDefault() {}, stopImmediatePropagation() {} });
+handler(key(true));
+assert.equal(section.collapsed, false);
+handler(key(false));
+assert.equal(opened, 1);
+handler(key(true));
+assert.equal(section.collapsed, true);
+
+handler(key(true));
+section.collapsed = true;
+observe();
+section.collapsed = false;
+handler(key(false));
+assert.equal(opened, 1);
