@@ -2,13 +2,9 @@
 
 Recipes for repairing and customizing the AI apps I use. The [ChatGPT desktop behavior guide](tweaks/chatgpt-desktop/behaviors.md) says what each tweak should do; the build notes show which versions implement it and how I checked them.
 
-![ChatGPT desktop sidebar and local chat controls on build 38863](tweaks/chatgpt-desktop/assets/sidebar-38863.png)
+![Chat row controls, Section picker and batch actions](tweaks/chatgpt-desktop/assets/sidebar-strip-38863.png)
 
-Build 38863 running in Codex mode. The chat titles are sample data. The capture shows the local row controls with the title clear of them.
-
-![Section picker and batch chat actions side by side](tweaks/chatgpt-desktop/assets/sidebar-actions-38863.png)
-
-The Section picker and multi-select actions. Chat and section names are sample data.
+Row controls, the Section picker, and batch actions with sample chats.
 
 - **Repairs** address a specific failure, such as a conversation an older app can’t read.
 - **Tweaks** change how the app works for you, such as putting a menu action on the chat row.
