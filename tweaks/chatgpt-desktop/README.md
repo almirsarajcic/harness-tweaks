@@ -3,11 +3,13 @@
 
 # My ChatGPT desktop setup
 
-This is my full sidebar setup for signed build **28661 (`26.1111.71025`)**. Start with the [reusable recipe](../../workflows/create-desktop-tweak.md) to try one change in a fresh profile. For the later builds, see the [33981 coverage](section-button/preview-33981.md) and [36969 coverage](section-button/preview-36969.md).
+This directory keeps the original combined setup for signed build **28661 (`26.1111.71025`)** and its later ports. The [behavior guide](behaviors.md) describes the current Codex setup independently of its build implementations. Start with the [reusable recipe](../../workflows/create-desktop-tweak.md) to try one change in a fresh profile.
 
 <a name="behaviors"></a>
 
 ## Choose what to enable
+
+The groups below describe the original 28661 implementation. For current expected behavior and build status, use the [behavior guide](behaviors.md).
 
 Set `CHATGPT_TWEAK_SET` to a comma-separated list, such as `sidebar-rail,section-navigation`. Leave it unset to use the original combined setup.
 
@@ -23,7 +25,7 @@ Set `CHATGPT_TWEAK_SET` to a comma-separated list, such as `sidebar-rail,section
 
 <a name="version-coverage"></a>
 
-Build 38863 has a [Codex mode launcher](codex-mode/README.md) with isolated test results and the remaining port work.
+Build 38863 has a [Codex mode launcher](codex-mode/README.md) with isolated test results. Its version record owns implementation details and proof for that build.
 
 ## Shared signed-runtime workflow
 

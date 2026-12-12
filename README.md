@@ -1,13 +1,17 @@
 # harness-tweaks
 
-Recipes for repairing and customizing the AI apps you already use. I keep the code, tested app versions, and checks together so you can reproduce a change or adapt it to your own setup.
+Recipes for repairing and customizing the AI apps I use. The [ChatGPT desktop behavior guide](tweaks/chatgpt-desktop/behaviors.md) says what each tweak should do; the build notes show which versions implement it and how I checked them.
+
+![ChatGPT desktop sidebar and local chat controls on build 38863](tweaks/chatgpt-desktop/assets/sidebar-38863.png)
+
+Build 38863 running in Codex mode. The chat titles are sample data. The capture shows the local row controls with the title clear of them.
 
 - **Repairs** address a specific failure, such as a conversation an older app can’t read.
 - **Tweaks** change how the app works for you, such as putting a menu action on the chat row.
 
 ## Tweaks
 
-I started by putting the Section button on the ChatGPT sidebar. My setup also adds shortcuts, multi-select, and controls for project bases. You can try one tweak on its own or use the same recipe to make a different change. The full setup targets signed build 28661. Builds 33981 and 36969 support local chat-row actions and the New chat shortcut. Build 36969 also supports local multi-select. Build 38863 has a [Codex mode launcher](tweaks/chatgpt-desktop/codex-mode/README.md) with a Luna Low default. [Make a desktop UI tweak](workflows/create-desktop-tweak.md) · [My ChatGPT desktop setup](tweaks/chatgpt-desktop/README.md) · [36969 checks](tweaks/chatgpt-desktop/section-button/preview-36969.md)
+The current port is for Codex mode and local chats. The older build recipes remain useful for their version-specific implementation history. [Behavior guide](tweaks/chatgpt-desktop/behaviors.md) · [Build 38863 implementation and checks](tweaks/chatgpt-desktop/codex-mode/README.md) · [Make a desktop UI tweak](workflows/create-desktop-tweak.md)
 
 ## Testing
 
@@ -17,6 +21,13 @@ The offline tests check the changes against a copy of the app archive. For the U
 
 - [Repair Local Work routing and Section actions](repairs/chatgpt-desktop/local-work-and-sections.md)
 - [Recover conversations after a desktop rollback](repairs/chatgpt-desktop/conversation-compatibility.md)
+
+## Folders
+
+- `tweaks/` — app customizations, version records, and launchers.
+- `repairs/` — app-specific recovery and compatibility procedures.
+- `workflows/` — maintained steps for creating, porting, and verifying tweaks.
+- `templates/` — reusable recipe starting point.
 
 [Recipe template](templates/RECIPE.md) · [Verification](workflows/verify-recipe.md) · [Porting to a new build](workflows/port-desktop-tweak.md)
 
