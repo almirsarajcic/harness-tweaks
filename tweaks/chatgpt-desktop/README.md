@@ -23,6 +23,8 @@ Set `CHATGPT_TWEAK_SET` to a comma-separated list, such as `sidebar-rail,section
 
 <a name="version-coverage"></a>
 
+Build 38863 has a [Codex mode launcher](codex-mode/README.md) with isolated test results and the remaining port work.
+
 ## Shared signed-runtime workflow
 
 Run the offline checks and open a disposable signed window. Use CuaDriver to exercise the native controls and confirm the results. Claude Code with standalone CuaDriver worked for my demo when Codex could not drive the window. [Build and launch](section-button/README.md#run-the-tweak-in-the-signed-renderer) · [Desktop UI testing](../../workflows/create-desktop-tweak.md#test-the-desktop-ui) · [Test coverage](section-button/verification.md)
