@@ -14,12 +14,12 @@ function tweakOrder(items){const first=["fork","move-thread-to-project","move-to
 function tweakBase(title){return typeof title==="string"&&/^Base\\s*(?:·|:)\\s*\\S/i.test(title.trim())&&!/ \\((?:[2-9]|[1-9]\\d+)\\)$/.test(title.trim())}
 function tweakChoices(items){const group=items?.find(item=>item.id==="fork"&&item.enabled!==false),choices=group?.submenu??items?.filter(item=>item.id==="fork-into-local")??[];return choices.filter(item=>item.enabled!==false&&typeof item.onSelect==="function")}
 function tweakMap(getItems,filter){return signal=>{const result=getItems(signal);return Array.isArray(result)?filter(result):{...result,read:()=>filter(result.read())}}}
-function tweakRows({copy,getItems,base,onMenuOpenChange}){const stop=e=>e.stopPropagation(),noop=()=>{},section=tweakMap(getItems,items=>items.find(item=>item.id==="move-to-custom-section")?.submenu??[]),fork=tweakMap(getItems,tweakChoices);return(0,o.jsxs)(o.Fragment,{children:[base?(0,o.jsx)(eS,{ariaLabel:"Fork base chat",directTrigger:true,icon:(0,o.jsx)(A.bxT,{}),getItems:fork,onOpenChange:noop}):null,(0,o.jsx)("span",{onPointerDown:stop,onClick:stop,children:(0,o.jsx)(ey.$,{color:"secondary",variant:"transparent",size:"3xs",uniform:true,"aria-label":"Copy deep link",onClick:copy,children:(0,o.jsx)(A.ibM,{})})}),(0,o.jsx)(eS,{ariaLabel:"Section",directTrigger:true,icon:(0,o.jsx)(A.gYX,{}),getItems:section,onOpenChange:noop}),(0,o.jsx)(eS,{ariaLabel:"Chat actions",directTrigger:true,getItems:tweakMap(getItems,tweakOrder),onOpenChange:onMenuOpenChange})]})}
+function tweakRows({copy,getItems,base}){const stop=e=>e.stopPropagation(),noop=()=>{},section=tweakMap(getItems,items=>items.find(item=>item.id==="move-to-custom-section")?.submenu??[]),fork=tweakMap(getItems,tweakChoices);return(0,o.jsxs)(o.Fragment,{children:[base?(0,o.jsx)(eS,{ariaLabel:"Fork base chat",directTrigger:true,icon:(0,o.jsx)(A.bxT,{}),getItems:fork,onOpenChange:noop}):null,(0,o.jsx)("span",{onPointerDown:stop,onClick:stop,children:(0,o.jsx)(ey.$,{color:"secondary",variant:"transparent",size:"3xs",uniform:true,"aria-label":"Copy deep link",onClick:copy,children:(0,o.jsx)(A.ibM,{})})}),(0,o.jsx)(eS,{ariaLabel:"Section",directTrigger:true,icon:(0,o.jsx)(A.gYX,{}),getItems:section,onOpenChange:noop})]})}
 `;
 function change(source, before, after) { assert.equal(source.split(before).length, 2, before); return source.replace(before, after); }
 export async function replacements(chunk) {
   const modules = await chunk('510451.b4b4995802.js');
-  let select = String(modules.CwF3), menu = String(modules.eQ5p), row = String(modules.oprL);
+  let select = String(modules.CwF3), menu = String(modules.eQ5p), row = String(modules.oprL), layout = String(modules.cSic);
   select=change(select,'let C=(0,r.vP)(d.u,null)',selection+'let C=(0,r.vP)(d.u,null)');
   select=change(select,'return n(v.Co)&&e.size>1&&null!=o&&e.has(o)&&e.has(t)','return n(v.Co)&&e.has(t)&&(tweakSelectionKeys.has(e)||e.size>1&&null!=o&&e.has(o))');
   select=change(select,'return e.get(v.Co)&&null!=o&&n.has(o)&&n.has(t)?Array.from(n):[t]','return e.get(v.Co)&&n.has(t)&&(tweakSelectionKeys.has(n)||null!=o&&n.has(o))?Array.from(n):[t]');
@@ -33,17 +33,24 @@ export async function replacements(chunk) {
   row=change(row,'children:v}),b[20]=x','children:tweakIcon??v,onClick:tweakDirect?e=>{e.stopPropagation();if(!P)M()}:void 0}),b[20]=x,b[32]=M,b[33]=P,b[34]=tweakDirect');
   row=change(row,'if(null==v&&null==f&&null==T&&null==p)return null','if(!e.tweakRowActions&&null==v&&null==f&&null==T&&null==p)return null');
   row=change(row,'let T=t,[M,R]', 'let T=e.tweakRowActions?null:t,[M,R]');
-  row=change(row,'let H=null==T?_:null;', 'let H=e.tweakRowActions?(0,o.jsx)(tweakRows,{...e.tweakRowActions,onMenuOpenChange:b}):null==T?_:null;');
+  row=change(row,'let H=null==T?_:null;', 'let H=e.tweakRowActions?(0,o.jsx)(tweakRows,{...e.tweakRowActions}):null==T?_:null;');
   row=change(row,'let nq=th;tT[155]', 'let nq=th,baseTitle=tweakBase(tB.get(eg.e,t2)??tL?.title??e8.titleOverride);tT[155]');
+  row=change(row,'let nO=tv;', 'let nO=!tX&&!tU&&ea===et.fI?()=>{let items=tv();return Array.isArray(items)?tweakOrder(items):Promise.resolve(items).then(tweakOrder)}:tv;');
   row=change(row,'tT[184]!==tL?(tg=', 'tT[184]!==tL||tT[274]!==baseTitle?(tg=');
   row=change(row,'"context-menu"===e&&tL?.parentThreadId==null', '"context-menu"===e&&(tL?.parentThreadId==null||baseTitle)');
   row=change(row,'tT[184]=tL,tT[185]=tg)', 'tT[184]=tL,tT[274]=baseTitle,tT[185]=tg)');
   row=change(row,'tS,tT=(0,r.c)(274)', 'tS,tT=(0,r.c)(275)');
   row=change(row,'tT[200]!==nK?(tf=', 'tT[200]!==nK||tT[275]!==baseTitle||tT[276]!==tX||tT[277]!==tU?(tf=');
-  row=change(row,'tS,tT=(0,r.c)(275)', 'tS,tT=(0,r.c)(278)');
+  row=change(row,'tS,tT=(0,r.c)(275)', 'tS,tT=(0,r.c)(280)');
   row=change(row,'primaryAction:n,archive:null!=t', 'primaryAction:n,tweakRowActions:!tX&&!tU&&ea===et.fI?{copy:()=>(0,D.hx)(tB,b,ea,(0,eI.p)(tB,ea,b)),getItems:()=>nD("context-menu"),base:baseTitle}:void 0,archive:null!=t');
   row=change(row,'tT[200]=nK,tT[201]=tf)', 'tT[200]=nK,tT[275]=baseTitle,tT[276]=tX,tT[277]=tU,tT[201]=tf)');
-  row=change(row,'nG=+!!nK+(t5&&tG?1:0)', 'nG=!tX&&!tU&&ea===et.fI?(baseTitle?4:3):+!!nK+(t5&&tG?1:0)');
-  for(const source of [select,menu,row]) new Function('return ('+source+')');
-  return {CwF3:select,eQ5p:menu,oprL:row};
+  row=change(row,'nG=+!!nK+(t5&&tG?1:0)', 'nG=!tX&&!tU&&ea===et.fI?(baseTitle?3:2):+!!nK+(t5&&tG?1:0)');
+  row=change(row,'tT[217]!==n$?(tI=', 'tT[217]!==n$||tT[278]!==tU||tT[279]!==ea?(tI=');
+  row=change(row,'...e8.dataAttributes,"data-sidebar-thread-actions-disabled":n$', '...e8.dataAttributes,"data-tweak-row-actions":!tX&&!tU&&ea===et.fI?"true":void 0,"data-sidebar-thread-actions-disabled":n$');
+  row=change(row,'tT[217]=n$,tT[218]=tI)', 'tT[217]=n$,tT[278]=tU,tT[279]=ea,tT[218]=tI)');
+  layout=change(layout,'function(e,t,n){', 'function(e,t,n){if(!document.getElementById("tweak-row-layout")){let style=document.createElement("style");style.id="tweak-row-layout";style.textContent="[data-tweak-row-actions=true]:hover [data-tweak-reserve],[data-tweak-row-actions=true]:focus-within [data-tweak-reserve]{min-width:var(--tweak-reserve)!important}[data-tweak-row-actions=true]:hover [data-thread-title],[data-tweak-row-actions=true]:focus-within [data-thread-title]{overflow:hidden}";document.head.appendChild(style)}');
+  layout=change(layout,'nV=na?null:tA??null', 'nV=na||t4?.["data-tweak-row-actions"]==="true"?null:tA??null');
+  layout=change(layout,'eR=nH?null:(0,o.jsx)("div",{className:', 'eR=nH?null:(0,o.jsx)("div",{"data-tweak-reserve":oe>=4?"":void 0,style:oe>=4?{"--tweak-reserve":`${oe*26+2}px`}:void 0,className:');
+  for(const source of [select,menu,row,layout]) new Function('return ('+source+')');
+  return {CwF3:select,eQ5p:menu,oprL:row,cSic:layout};
 }

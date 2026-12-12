@@ -17,6 +17,8 @@ const extra = await replacements(async () => modules);
 for (const source of Object.values(extra)) new Function(`return (${source})`);
 assert.match(extra.US4D, /sidebarNew\(\{selectChat:!0\}\)/);
 assert.match(extra.JyhB, /builtin:orbit/);
+assert.match(extra.JyhB, /o=!y&&"codex"!==b&&/);
+assert.match(extra.JyhB, /"codex"!==w&&\(0,a\.jsx\)\(eE\.X/);
 assert.match(extra.D8ee, /data-tweak-section/);
 assert.match(patched, /data-app-action-sidebar-thread-row/);
 assert.match(patched, /let tM=S\.filter\(e=>e\.id!==n8\.Z0\.automations\),/);

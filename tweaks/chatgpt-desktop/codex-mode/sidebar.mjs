@@ -16,7 +16,9 @@ export function transform(source) {
 
 export async function replacements(chunk) {
   const source = String((await chunk('925098.bb78be93a0.js')).D8ee);
-  const rail = String((await chunk('925098.bb78be93a0.js')).JyhB);
+  let rail = String((await chunk('925098.bb78be93a0.js')).JyhB);
+  rail = replace(rail, 'o=!y&&(0,a.jsx)(eE.X,{sidebarMode:b,items:k,showCustomizeSidebarAction:m})', 'o=!y&&"codex"!==b&&(0,a.jsx)(eE.X,{sidebarMode:b,items:k,showCustomizeSidebarAction:m})');
+  rail = replace(rail, '(0,a.jsx)(eE.X,{sidebarMode:w,showCustomizeSidebarAction:!1,items:b.filter(e=>{let{visibleByDefault:t}=e;return!E&&!t})})', '"codex"!==w&&(0,a.jsx)(eE.X,{sidebarMode:w,showCustomizeSidebarAction:!1,items:b.filter(e=>{let{visibleByDefault:t}=e;return!E&&!t})})');
   let shortcuts = String((await chunk('925098.bb78be93a0.js')).US4D);
   shortcuts = replace(shortcuts, 'function f8(){let e,t,n,a=(0,d.c)(5),r=(0,O.gh)(D.u);', 'function f8(){let e,t,n,a=(0,d.c)(5),r=(0,O.gh)(D.u),sidebarNew=(0,cX.p8)();');
   shortcuts = replace(shortcuts, 'a[1]!==r?(t=()=>{(0,Z.oo)(r,eR.VS)&&r.set(dr.R5,!1)},a[1]=r,a[2]=t)', 'a[1]!==sidebarNew?(t=()=>sidebarNew({selectChat:!0}),a[1]=sidebarNew,a[2]=t)');
