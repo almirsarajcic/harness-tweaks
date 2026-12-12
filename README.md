@@ -6,6 +6,10 @@ Recipes for repairing and customizing the AI apps I use. The [ChatGPT desktop be
 
 Build 38863 running in Codex mode. The chat titles are sample data. The capture shows the local row controls with the title clear of them.
 
+![Section picker and batch chat actions side by side](tweaks/chatgpt-desktop/assets/sidebar-actions-38863.png)
+
+The Section picker and multi-select actions. Chat and section names are sample data.
+
 - **Repairs** address a specific failure, such as a conversation an older app can’t read.
 - **Tweaks** change how the app works for you, such as putting a menu action on the chat row.
 
