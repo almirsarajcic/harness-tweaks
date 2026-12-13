@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import {transform as transformSidebar} from './sidebar.mjs';
 import {createHash} from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
@@ -14,10 +13,15 @@ const root=isolated?await realpath(process.argv[3]):homedir();
 const profile=join(root,isolated?'profile':'Library/Application Support/Codex');
 const store=join(root,isolated?'store':'.codex');
 const bundle=isolated?join(root,'ChatGPT-Tweaks.app'):'/Applications/ChatGPT/ChatGPT-Tweaked.app';
-const runtimePath='/assets/348410.46509c92a8.js';
 verifySignature();
 const version=execFileSync('/usr/bin/plutil',['-extract','CFBundleVersion','raw',bundle+'/Contents/Info.plist'],{encoding:'utf8'}).trim();
-assert.equal(version,'38863','Wrong ChatGPT build');
+const builds={
+  '38863':{runtimePath:'/assets/348410.46509c92a8.js',header:'a744d9f51080c6eadbdedccd03a430df0be6eaa3e3cd762eb20a7406de5627bf',sidebarChunk:'925098.bb78be93a0.js',sidebar:'./sidebar.mjs'},
+  '40556':{runtimePath:'/assets/348410.ea3d945f39.js',header:'5de1ad75a4e5fa3e0f701c4fd41b668dbc9b932e57d2bf66ee4518b57e9148a9',sidebarChunk:'925098.04bcbc9e79.js',sidebar:'./sidebar-40556.mjs'},
+};
+assert(Object.hasOwn(builds,version),`Unsupported ChatGPT build ${version}`);
+const {runtimePath,header:expectedHeader,sidebarChunk,sidebar}=builds[version];
+const {transform:transformSidebar}=await import(new URL(sidebar,import.meta.url));
 function verifySignature(target=bundle){
  execFileSync('/usr/bin/codesign',['--verify','--strict','-R=anchor apple generic and identifier "com.openai.codex" and certificate leaf[subject.OU] = "2DC432GLL2"',target],{stdio:'inherit'});
 }
@@ -30,7 +34,7 @@ async function read(pos,len){
 }
 const pre=await read(0,16);
 const header=await read(16,pre.readUInt32LE(12));
-assert.equal(sha(header),'a744d9f51080c6eadbdedccd03a430df0be6eaa3e3cd762eb20a7406de5627bf');
+assert.equal(sha(header),expectedHeader);
 const assets=JSON.parse(header).files.webview.files.assets.files;
 async function chunk(name){
  const item=assets.async.files[name];
@@ -38,7 +42,7 @@ async function chunk(name){
  assert.equal(sha(buf),item.integrity.hash);
  return (await import('data:text/javascript;base64,'+buf.toString('base64'))).__webpack_modules__;
 }
-const {xefq}=await chunk('925098.bb78be93a0.js');
+const {xefq}=await chunk(sidebarChunk);
 const before=':s=h[20],h[21]!==E';
 const after=`:s=h[20],(0,d.useEffect)(()=>{
   if(x==="/"&&m==="work"&&R&&!M&&P.status==="allowed"&&y==null)s("codex")
@@ -47,7 +51,7 @@ const trigger='codexAvailable:R,navigationHeading:E,disabled:M,mode:T';
 const source=String(xefq);
 for(const marker of [before,trigger])assert.equal(source.split(marker).length,2,marker);
 const factories={xefq:transformSidebar(source.replace(before,after).replace(trigger,trigger.replace('disabled:M','disabled:M||T==="codex"')))};
-const modules=['./model.mjs','./sidebar.mjs','./rows.mjs','./mentions.mjs'];
+const modules=['./model.mjs',sidebar,'./rows.mjs','./mentions.mjs'];
 for(const name of modules){
  const {replacements}=await import(new URL(name,import.meta.url));
  const added=await replacements(chunk);
@@ -56,7 +60,7 @@ for(const name of modules){
 }
 await archive.close();
 new Function(bootstrap(factories));
-console.log('Verified signed build 38863 and sidebar factory',sha(factories.xefq));
+console.log('Verified signed build',version,'and sidebar factory',sha(factories.xefq));
 if(mode==='--check')process.exit(0);
 function debuggerPipe(app) {
   const input = app.stdio[3];

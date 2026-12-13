@@ -21,7 +21,9 @@ The older [combined setup](README.md) documents the 28661 groups and their origi
 
 ## Version records
 
-- [Build 38863 Codex mode](codex-mode/README.md): current implementation, launcher, rollback, stock fingerprint, and isolated verification.
+- [Build 40556 Codex mode](codex-mode/40556.md): current launcher support and isolated verification.
+
+- [Build 38863 Codex mode](codex-mode/README.md): earlier implementation, launcher, rollback, stock fingerprint, and isolated verification.
 - [Build 36969](section-button/preview-36969.md): local row actions, New chat, and local multi-select.
 - [Build 33981](section-button/preview-33981.md): earlier local row-action preview.
 - [Build 28661](section-button/README.md): original combined implementation and its [verification record](section-button/verification.md).
