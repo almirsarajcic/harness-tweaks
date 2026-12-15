@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {transform,replacements} from './sidebar-41015.mjs';
+
+const archive=await readFile(process.argv[2]);
+const entries=JSON.parse(archive.subarray(16,16+archive.readUInt32LE(12))).files.webview.files.assets.files.async.files;
+const start=8+archive.readUInt32LE(4);
+const item=entries['276681.9a38b12394.js'];
+assert(item,'41015 sidebar chunk missing');
+const bytes=archive.subarray(start+Number(item.offset),start+Number(item.offset)+item.size);
+assert.equal(createHash('sha256').update(bytes).digest('hex'),item.integrity.hash,'41015 sidebar chunk integrity mismatch');
+const modules=(await import('data:text/javascript;base64,'+bytes.toString('base64'))).__webpack_modules__;
+const source=String(modules.szPp);
+const patched=transform(source);
+new Function(`return (${patched})`);
+assert.match(patched,/data-tweak-section/);
+assert.match(patched,/function sidebarSectionNavigation\(\)/);
+const extra=await replacements(async()=>modules);
+assert.match(extra.nPOj,/function mF\(/);
+assert.match(extra.nPOj,/sidebarNew\(\{selectChat:!0\}\)/);
+assert.match(extra.P6HY,/builtin:orbit/);
+for(const value of Object.values(extra))new Function(`return (${value})`);
+assert.throws(()=>transform('different build'));
+console.log('Sidebar 41015 transforms and native shortcut callback checks passed');

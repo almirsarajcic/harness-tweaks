@@ -16,6 +16,7 @@ const bundle=isolated?join(root,'ChatGPT-Tweaks.app'):'/Applications/ChatGPT/Cha
 verifySignature();
 const version=execFileSync('/usr/bin/plutil',['-extract','CFBundleVersion','raw',bundle+'/Contents/Info.plist'],{encoding:'utf8'}).trim();
 const builds={
+  '41015':{runtimePath:'/assets/348410.bfe3bfaedb.js',header:'4dc5fdda2751417ce98b469b75ca3ee8c93b8aad261350cacc658bbac420951d',sidebarChunk:'276681.9a38b12394.js',sidebar:'./sidebar-41015.mjs'},
   '38863':{runtimePath:'/assets/348410.46509c92a8.js',header:'a744d9f51080c6eadbdedccd03a430df0be6eaa3e3cd762eb20a7406de5627bf',sidebarChunk:'925098.bb78be93a0.js',sidebar:'./sidebar.mjs'},
   '40556':{runtimePath:'/assets/348410.ea3d945f39.js',header:'5de1ad75a4e5fa3e0f701c4fd41b668dbc9b932e57d2bf66ee4518b57e9148a9',sidebarChunk:'925098.04bcbc9e79.js',sidebar:'./sidebar-40556.mjs'},
 };
@@ -42,16 +43,18 @@ async function chunk(name){
  assert.equal(sha(buf),item.integrity.hash);
  return (await import('data:text/javascript;base64,'+buf.toString('base64'))).__webpack_modules__;
 }
-const {xefq}=await chunk(sidebarChunk);
-const before=':s=h[20],h[21]!==E';
-const after=`:s=h[20],(0,d.useEffect)(()=>{
-  if(x==="/"&&m==="work"&&R&&!M&&P.status==="allowed"&&y==null)s("codex")
-},[x,m,R,M,P.status,y,s]),h[21]!==E`;
-const trigger='codexAvailable:R,navigationHeading:E,disabled:M,mode:T';
-const source=String(xefq);
+const all=await chunk(sidebarChunk);
+const id=version==='41015'?'szPp':'xefq';
+const before=version==='41015'?'):o=h[19],h[20]':':s=h[20],h[21]!==E';
+const after=version==='41015'?'):o=h[19],tweakMode(b,m,k,O,A.status,x?.returnLocation,o),h[20]':`:s=h[20],(0,d.useEffect)(()=>{if(x==="/"&&m==="work"&&R&&!M&&P.status==="allowed"&&y==null)s("codex")},[x,m,R,M,P.status,y,s]),h[21]!==E`;
+const trigger=version==='41015'?'codexAvailable:k,disabled:O,mode:T':'codexAvailable:R,navigationHeading:E,disabled:M,mode:T';
+const source=String(all[id]);
 for(const marker of [before,trigger])assert.equal(source.split(marker).length,2,marker);
-const factories={xefq:transformSidebar(source.replace(before,after).replace(trigger,trigger.replace('disabled:M','disabled:M||T==="codex"')))};
-const modules=['./model.mjs',sidebar,'./rows.mjs','./mentions.mjs'];
+const modeHelper='function tweakMode(b,m,k,O,status,returnLocation,o){(0,d.useEffect)(()=>{if(b==="/"&&m==="work"&&k&&!O&&status==="allowed"&&returnLocation==null)o("codex")},[b,m,k,O,status,returnLocation,o])}';
+const modeSource=version==='41015'?(()=>{assert.equal(source.split('function v9(e){').length,2,'tweakMode insertion anchor');return source.replace('function v9(e){',modeHelper+'function v9(e){')})():source;
+if(version==='41015')assert.equal(modeSource.split(modeHelper).length,2,'tweakMode helper exact-once');
+const factories={[id]:transformSidebar(modeSource.replace(before,after).replace(trigger,trigger.replace(version==='41015'?'disabled:O':'disabled:M',version==='41015'?'disabled:O||T==="codex"':'disabled:M||T==="codex"')))};
+const modules=version==='41015'?['./model-41015.mjs',sidebar,'./rows-41015.mjs','./mentions-41015.mjs']:['./model.mjs',sidebar,'./rows.mjs','./mentions.mjs'];
 for(const name of modules){
  const {replacements}=await import(new URL(name,import.meta.url));
  const added=await replacements(chunk);
@@ -60,7 +63,7 @@ for(const name of modules){
 }
 await archive.close();
 new Function(bootstrap(factories));
-console.log('Verified signed build',version,'and sidebar factory',sha(factories.xefq));
+console.log('Verified signed build',version,'and sidebar factory',sha(factories[id]));
 if(mode==='--check')process.exit(0);
 function debuggerPipe(app) {
   const input = app.stdio[3];

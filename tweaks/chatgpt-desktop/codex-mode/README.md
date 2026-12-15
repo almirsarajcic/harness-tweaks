@@ -1,6 +1,6 @@
 # Codex mode on build 38863
 
-For the current build, see the [40556 record](40556.md).
+For the current build, see the [41015 record](41015.md).
 
 The [behavior guide](../behaviors.md) owns the expected results. This page records the implementation and checks for signed build **38863**. The launcher opens the home screen in Codex mode, hides the mode switcher, navigation More, and the Dot and Space entries, and maps Cmd+. to a new chat. Local chat rows have Copy and Section buttons, eligible base chats also have Branch, and Cmd-click selects chats for batch operations. Right-click a row for the remaining actions, including Pin and Archive. Hovering reserves space for the buttons. Ctrl+Option+1–9 selects or collapses a custom section; Ctrl+1–9 opens a chat in the selected section. Scheduled and Plugins appear on the rail. The typed @ picker shows local chats and installed plugins. New local drafts default to GPT-6 Luna with Low reasoning (shown as Light in the app), while explicit selections and existing conversations retain their settings. The app bundle remains signed and unchanged.
 
