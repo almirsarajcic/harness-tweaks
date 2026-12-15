@@ -20,6 +20,8 @@ const extra=await replacements(async()=>modules);
 assert.match(extra.nPOj,/function mF\(/);
 assert.match(extra.nPOj,/sidebarNew\(\{selectChat:!0\}\)/);
 assert.match(extra.P6HY,/builtin:orbit/);
+assert.match(extra.P6HY,/if\(b==="codex"\)F=\[\.\.\.p\.filter\(e=>e\.id===ed\.Z\.automations\),\.\.\.F\.filter\(e=>e\.id!==ed\.Z\.automations\)\]/);
+assert.doesNotMatch(patched,/children:\[k,\.\.\.I\.filter/);
 for(const value of Object.values(extra))new Function(`return (${value})`);
 assert.throws(()=>transform('different build'));
 console.log('Sidebar 41015 transforms and native shortcut callback checks passed');
