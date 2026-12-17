@@ -11,7 +11,7 @@ Row controls, the Section picker, and batch actions with sample chats.
 
 ## Tweaks
 
-The current port is for Codex mode and local chats. The older build recipes remain useful for their version-specific implementation history. [Behavior guide](tweaks/chatgpt-desktop/behaviors.md) · [Build 41015 implementation and checks](tweaks/chatgpt-desktop/codex-mode/41015.md) · [Make a desktop UI tweak](workflows/create-desktop-tweak.md)
+The current port is for Codex mode and local chats. The older build recipes remain useful for their version-specific implementation history. [Behavior guide](tweaks/chatgpt-desktop/behaviors.md) · [Build 42895 implementation and checks](tweaks/chatgpt-desktop/codex-mode/42895.md) · [Make a desktop UI tweak](workflows/create-desktop-tweak.md)
 
 ## Testing
 
