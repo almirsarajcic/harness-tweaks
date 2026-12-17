@@ -19,5 +19,10 @@ export async function replacements(chunk) {
   let shortcuts = String(modules.NVxK);
   shortcuts = replace(shortcuts, 'function mF(){let e,t,n,a=(0,h.c)(5),r=R.g(U.u);', 'function mF(){let e,t,n,a=(0,h.c)(5),r=R.g(U.u),sidebarNew=dp.p();');
   shortcuts = replace(shortcuts, 'a[1]!==r?(t=()=>{J.o(r,eB.V)&&r.set(dk.R,!1)},a[1]=r,a[2]=t)', 'a[1]!==sidebarNew?(t=()=>sidebarNew({selectChat:!0}),a[1]=sidebarNew,a[2]=t)');
-  return { P6HY:rail, NVxK:shortcuts, D8ee:replace(String(modules.D8ee), 'ref:U,className:n,...h,children:[p,g,I,v]', 'ref:U,className:n,...h,"data-tweak-section":j?.startsWith("custom:")?j:void 0,children:[p,g,I,v]') };
+  let section = String(modules.D8ee);
+  section = replace(section, 'y,b=(0,r.c)(46),{children:x,followingSections:I', 'y,b=(0,r.c)(47),{children:x,followingSections:I');
+  section = replace(section, 'b[37]!==B||b[38]!==I||b[39]!==U', 'b[46]!==A||b[37]!==B||b[38]!==I||b[39]!==U');
+  section = replace(section, 'ref:U,className:n,...h,children:[p,g,I,v]', 'ref:U,className:n,...h,"data-tweak-section":A?.startsWith("custom:")?A:void 0,children:[p,g,I,v]');
+  section = replace(section, 'b[44]=p,b[45]=y):y=b[45]', 'b[44]=p,b[45]=y,b[46]=A):y=b[45]');
+  return { P6HY:rail, NVxK:shortcuts, D8ee:section };
 }

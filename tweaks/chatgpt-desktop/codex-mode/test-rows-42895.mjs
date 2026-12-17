@@ -9,6 +9,8 @@ const start=8+archive.readUInt32LE(4);
 const result=await replacements(async name=>{const item=entries[name];assert(item,name);const bytes=archive.subarray(start+Number(item.offset),start+Number(item.offset)+item.size);return (await import('data:text/javascript;base64,'+bytes.toString('base64'))).__webpack_modules__});
 assert.deepEqual(Object.keys(result),['CwF3','eQ5p','qoE4','cSic']);
 const source=result.qoE4;
+assert.match(source,/getItems:x,onOpenChange:C,icon:tweakIcon/);
+assert.match(source,/tR\[219\]!==n1\|\|tR\[280\]!==t\$\|\|tR\[281\]!==es\?\(tC=/);
 const helpers=source.slice(source.indexOf('function tweakOrder('),source.indexOf('function tweakMap('));
 const {order,base,choices}=vm.runInNewContext(helpers+';({order:tweakOrder,base:tweakBase,choices:tweakChoices})');
 const fork={id:'fork',submenu:[{id:'fork-into-local',onSelect(){}}]}, project={id:'move-thread-to-project'}, other={id:'rename'};

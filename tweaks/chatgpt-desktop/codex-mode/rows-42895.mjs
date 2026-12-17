@@ -29,7 +29,7 @@ export async function replacements(chunk) {
   menu=change(menu,'f=n("xthX");let v=', 'f=n("xthX"),tweakMulti=n("CwF3"),tweakIcons=n("bVeK"),tweakClipboard=n("GaA7"),tweakAccess=n("R54d"),tweakLink=n("Bc5r");'+batch+'let v=');
   menu=change(menu,'if(b.length<2)return t;let x=', 'if(b.length<2)return t;if(tweakMulti.hasTweakSelection(e))return tweakBatch({scope:e,items:t,keys:b,onSelect:u});let x=');
   row=change(row,'function eM(e){',helpers+'function eM(e){');
-  row=change(row,'b=(0,o.c)(32),{ariaLabel:I,getItems:x,onOpenChange:C}=e','b=(0,o.c)(37),{ariaLabel:I,getItems:C,onOpenChange:x,icon:tweakIcon,directTrigger:tweakDirect}=e');
+  row=change(row,'b=(0,o.c)(32),{ariaLabel:I,getItems:x,onOpenChange:C}=e','b=(0,o.c)(37),{ariaLabel:I,getItems:x,onOpenChange:C,icon:tweakIcon,directTrigger:tweakDirect}=e');
   row=change(row,'b[17]!==k?(g=k.formatMessage({id:"sidebar.threadActions.moreTooltip",defaultMessage:"More"}),b[17]=k,b[18]=g)', 'b[17]!==k||b[34]!==tweakDirect||b[35]!==I?(g=tweakDirect?I:k.formatMessage({id:"sidebar.threadActions.moreTooltip",defaultMessage:"More"}),b[17]=k,b[34]=tweakDirect,b[35]=I,b[18]=g)');
   row=change(row,'b[20]!==I?(f=', 'b[20]!==I||b[32]!==R||b[33]!==_||b[36]!==tweakDirect?(f=');
   row=change(row,'children:m}),b[20]=I','children:tweakIcon??m,onPointerDownCapture:tweakDirect?e=>{e.preventDefault();e.stopPropagation()}:void 0,onClick:tweakDirect?e=>{e.preventDefault();e.stopPropagation();if(!_)R()}:void 0}),b[20]=I,b[32]=R,b[33]=_,b[36]=tweakDirect');
@@ -46,7 +46,7 @@ export async function replacements(chunk) {
   row=change(row,'primaryAction:n,archive:null!=t', 'primaryAction:n,tweakRowActions:!tJ&&!t$&&es===et.f?{copy:()=>H.h(tq,b,es,eC.p(tq,es,b)),getItems:()=>nK("context-menu"),base:baseTitle}:void 0,archive:null!=t');
   row=change(row,'tR[202]=nG,tR[203]=tp)', 'tR[202]=nG,tR[277]=baseTitle,tR[278]=tJ,tR[279]=t$,tR[203]=tp)');
   row=change(row,'nY=+!!nG+(t6&&tY?1:0)', 'nY=!tJ&&!t$&&es===et.f?(baseTitle?3:2):+!!nG+(t6&&tY?1:0)');
-  row=change(row,'tR[219]!==n1?(tC=', 'tR[219]!==n1||tR[280]!==t$||tR[281]!==es?(tx=');
+  row=change(row,'tR[219]!==n1?(tC=', 'tR[219]!==n1||tR[280]!==t$||tR[281]!==es?(tC=');
   row=change(row,'...e9.dataAttributes,"data-sidebar-thread-actions-disabled":n1', '...e9.dataAttributes,"data-tweak-row-actions":!tJ&&!t$&&es===et.f?"true":void 0,"data-sidebar-thread-actions-disabled":n1');
   row=change(row,'tR[219]=n1,tR[220]=tC)', 'tR[219]=n1,tR[280]=t$,tR[281]=es,tR[220]=tC)');
   layout=change(layout,'function(e,t,a){', 'function(e,t,a){if(!document.getElementById("tweak-row-layout")){let style=document.createElement("style");style.id="tweak-row-layout";style.textContent="[data-tweak-row-actions=true]:hover [data-tweak-reserve],[data-tweak-row-actions=true]:focus-within [data-tweak-reserve]{min-width:var(--tweak-reserve)!important}[data-tweak-row-actions=true]:hover [data-thread-title],[data-tweak-row-actions=true]:focus-within [data-thread-title]{overflow:hidden}";document.head.appendChild(style)}');
